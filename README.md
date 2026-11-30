@@ -68,6 +68,10 @@ package. The document provides detailed instructions on configuring the system o
 the supporting database on SQL Server. The document is available for download at:
 ftp://ftp.cdc.gov/pub/software/epi_info/EICDC/EpiInfoCloudDataCaptureDeployment.pdf
 
+The root [`Epi.Web\Web.config`](Epi.Web/Web.config) is a secret-free template used by website packaging. It defaults to integrated data-service mode and Forms authentication, with demo mode, Windows authentication, and SAMS disabled. Before starting a deployment, configure its connection-encryption keys and encrypted connection strings; use deployment-specific values and protect them as secrets. The [`Epi.Web.KeyRotation` guide](Epi.Web.KeyRotation/README.md) documents key generation, connection-string encryption, and the HTTPS/shared-key requirements for external WCF mode. Password sign-in also requires a deployment-specific `KeyForUserPasswordSalt`. SAMS must remain disabled until its client credentials, endpoints, and callback configuration have been supplied and validated. The template's password-policy settings are starting defaults and should be checked against the deploying organization's policy.
+
+The Release website-packaging build and the synthetic hosted WCF/MVC probes are documented in the [workspace build guide](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md). They verify that the template packages and that the actual login Razor view renders under synthetic settings; they do not validate production credentials, sign-in, SAMS, SMTP, or a live deployment.
+
 ## Contributing
 If you'd like to contribute, please fork the repository and use a feature
 branch. Pull requests are warmly welcome.
