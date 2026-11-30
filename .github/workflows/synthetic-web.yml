@@ -1,0 +1,49 @@
+name: Synthetic web validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Check out the product revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: Epi-Info-Web-Enter
+          persist-credentials: false
+          clean: false
+      - name: Check out shared tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jarz/Epi-Info-Workspace
+          ref: 27f3b35e3a3f08f3332820a8907ef99b617bb0bb
+          path: Epi-Info-Workspace
+          persist-credentials: false
+          clean: false
+      - name: Check out the database schema
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jarz/Epi-Info-Database-Web
+          ref: bdfe8ae2556ca03d07d896254aaf97410ddebf19
+          path: Epi-Info-Database-Web
+          persist-credentials: false
+          clean: false
+      - name: Check out the Survey API fixture dependency
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jarz/Epi-Info-Survey-API
+          ref: b1466aa4d4c4c4cb0b8316860091e80ddbc86073
+          path: Epi-Info-Survey-API
+          persist-credentials: false
+          clean: false
+      - name: Build and run synthetic validation
+        shell: powershell
+        working-directory: Epi-Info-Workspace
+        run: .\eng\Invoke-WebCiValidation.ps1 -Product WebEnter

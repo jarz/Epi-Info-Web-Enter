@@ -20,6 +20,7 @@ It was migrated to Github on August 21, 2017.
 The repository can be cloned to your machine and opened in Visual Studio. It should be 
 able to compile after restoring nuget package and .NET and ASP.NET MVC dependencies.
 In the multi-repository Epi Info workspace, see [the workspace build instructions](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md) for the verified Windows MSBuild command and private .NET Framework 4.5.1 reference assemblies. DynamicForms and the web application now use their check-code/Common source projects rather than configuration-specific or stale application DLLs. Compilation alone does not validate hosting or database/service connectivity.
+The fork's [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests and manual dispatch using pinned workspace, database and Survey API revisions. It exercises the unit baseline and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.
 The database for the project can be found in Epi Info Web Database repository:
 https://github.com/Epi-Info/Epi-Info-Database-Web
 

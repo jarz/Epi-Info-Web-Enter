@@ -1980,7 +1980,8 @@ namespace Epi.Web.EF
                     using (var Context = DataObjectFactory.CreateContext())
                     {
 
-                        IQueryable<SurveyResponse> SurveyResponseList = Context.SurveyResponses.Where(x => x.ResponseId == new Guid(Criteria.SurveyAnswerIdList[0]));
+                        Guid responseId = new Guid(Criteria.SurveyAnswerIdList[0]);
+                        IQueryable<SurveyResponse> SurveyResponseList = Context.SurveyResponses.Where(x => x.ResponseId == responseId);
                         if (SurveyResponseList.Count() > 0)
                         {
                             Exists = true;

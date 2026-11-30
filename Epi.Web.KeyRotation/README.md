@@ -38,7 +38,7 @@ configured. HTTP metadata and detailed WCF faults are disabled for the publish h
 
 Copy the key settings, `KeyForUserPasswordSalt` and the encrypted values into each `Web.config`, store the key
 file's values in your secret store and delete the file. Give the `AdminKeyGuid` only to administrators who
-manage organizations.
+manage organizations. The WCF host uses the `EWEEntities` and `EWEADO` connection-string names.
 
 ## Existing deployment
 
@@ -48,10 +48,11 @@ manage organizations.
 4. Dry run the configuration that holds the database connection string, once per database:
 
    ```powershell
-   .\Epi.Web.KeyRotation.exe rotate --config <site>\Web.config --new-keys D:\secure\ewe.keys --database EIWSEntities
+   .\Epi.Web.KeyRotation.exe rotate --config <site>\Web.config --new-keys D:\secure\ewe.keys --database EWEEntities
    ```
 
-   The old keys are read from the configuration. When the hosting environment supplies the
+   Use the name of the entity connection string in that configuration; older configurations should be
+   updated to the `EWEEntities` name expected by Web Enter before starting the host. The old keys are read from the configuration. When the hosting environment supplies the
    `KeyForConnectionString*` settings instead, put the current values in a file (same `name=value` format as the
    generated file) and pass it with `--old-keys`. The report lists every setting it would change and never
    prints key or connection-string values. Nothing is written without `--apply`.
