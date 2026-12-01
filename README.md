@@ -72,6 +72,8 @@ The root [`Epi.Web\Web.config`](Epi.Web/Web.config) is a secret-free template us
 
 Keep SAMS disabled until the deployment has verified its client credentials, HTTPS authorization and token endpoints, exact issuer (`SAMS_ISSUER`), trusted signing-key URL (`SAMS_JWKS_URL`), and registered HTTPS `SAMS_CALLBACK_URL`. The callback supports RS256 ID tokens issued only to the configured client, with a matching nonce and a verified `email` matching an existing Web Enter username. Verify that contract with the provider before enabling SAMS. The browser must retain its Web Enter session across the authorization redirect; a sign-in attempt expires after ten minutes and can be used once.
 
+Forms and Windows sign-in use classic `System.Web`, and SAMS uses the custom MVC callback and the IdentityModel JWT validator. The app does not use ASP.NET Core RC1 authentication middleware. When deploying to an existing site, publish to a clean destination so obsolete RC1 assemblies aren't left in `bin`.
+
 The [workspace build guide](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md) documents the Release website build, synthetic sign-in tests, and hosted WCF/MVC probes. The hosted probe renders the real login Razor view and checks Forms sign-in against an isolated synthetic database. The tests do not validate production credentials, live Active Directory or SAMS, SMTP, or a deployment.
 
 ## Contributing
