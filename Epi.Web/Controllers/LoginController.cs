@@ -1,11 +1,17 @@
 ﻿using Epi.Web.Enter.Common.Constants;
 using Epi.Web.Enter.Common.Message;
+using Epi.Web.Enter.Common.DTO;
 using Epi.Web.MVC.Models;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Configuration;
+using System.Diagnostics;
+using System.DirectoryServices.AccountManagement;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.ServiceModel;
 using System.Reflection;
 using System.Web.Configuration;
 using System.Web.Mvc;
@@ -16,30 +22,32 @@ namespace Epi.Web.MVC.Controllers
 
 	public partial class LoginController : Controller
 	{
-		private Epi.Web.MVC.Facade.ISurveyFacade _isurveyFacade;
+		private readonly Epi.Web.MVC.Facade.ISurveyFacade _isurveyFacade;
+		private readonly NameValueCollection _settings;
+		private readonly HttpClient _samsHttpClient;
 		/// <summary>
 		/// Injectinting SurveyTransactionObject through Constructor
 		/// </summary>
 		/// <param name="iSurveyInfoRepository"></param>
 
 		public LoginController(Epi.Web.MVC.Facade.ISurveyFacade isurveyFacade)
+			: this(isurveyFacade, ConfigurationManager.AppSettings, SamsHttpClient)
+		{
+		}
+
+		internal LoginController(Epi.Web.MVC.Facade.ISurveyFacade isurveyFacade, NameValueCollection settings, HttpClient samsHttpClient)
 		{
 			_isurveyFacade = isurveyFacade;
+			_settings = settings;
+			_samsHttpClient = samsHttpClient;
 		}
 
 		[HttpGet]
 		public ActionResult Index(string responseId, string ReturnUrl)
 		{
-			bool useSAMS = false;
-
-			if (!string.IsNullOrWhiteSpace(ConfigurationManager.AppSettings["USE_SAMS_AUTHENTICATION"]))
+			if (UseSams)
 			{
-				bool.TryParse(ConfigurationManager.AppSettings["USE_SAMS_AUTHENTICATION"], out useSAMS);
-			}
-
-			if (useSAMS)
-			{
-				return Redirect("SignIn");
+				return RedirectToAction(nameof(SignIn), "Login");
 			}
 
 			string version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
@@ -48,9 +56,9 @@ namespace Epi.Web.MVC.Controllers
 
 			SetTermOfUse();
 
-			if (ConfigurationManager.AppSettings["IsDemoMode"] != null)
+			if (_settings["IsDemoMode"] != null)
 			{
-				Session["IsDemoMode"] = ConfigurationManager.AppSettings["IsDemoMode"].ToUpper();
+				Session["IsDemoMode"] = _settings["IsDemoMode"].ToUpper();
 			}
 			else
 			{
@@ -64,28 +72,19 @@ namespace Epi.Web.MVC.Controllers
 			//   //put surveyId in viewbag so can be retrieved in Login/Index.cshtml
 			//   ViewBag.SurveyId = SurveyId;
 
-			if (System.Configuration.ConfigurationManager.AppSettings["IsDemoMode"] != null)
+			if (string.Equals(_settings["IsDemoMode"], "true", StringComparison.OrdinalIgnoreCase))
 			{
-				var IsDemoMode = System.Configuration.ConfigurationManager.AppSettings["IsDemoMode"];
 				string UserId = Epi.Web.Enter.Common.Security.Cryptography.Encrypt("1");
-
-				if (!string.IsNullOrEmpty(IsDemoMode) && IsDemoMode.ToUpper() == "TRUE")
-				{
-					FormsAuthentication.SetAuthCookie("Guest@cdc.gov", false);
-
-					Session["UserId"] = UserId;
-					Session["UserHighestRole"] = 3;
-					Session["UserFirstName"] = "John";
-					Session["UserLastName"] = "Doe";
-					Session["UserEmailAddress"] = "Guest@cdc.gov";
-					return RedirectToAction(Epi.Web.MVC.Constants.Constant.INDEX, "Home", new { surveyid = "" });
-				}
+				FormsAuthentication.SetAuthCookie("Guest@cdc.gov", false);
+				Session["UserId"] = UserId;
+				Session["UserHighestRole"] = 3;
+				Session["UserFirstName"] = "John";
+				Session["UserLastName"] = "Doe";
+				Session["UserEmailAddress"] = "Guest@cdc.gov";
+				return RedirectToAction(Epi.Web.MVC.Constants.Constant.INDEX, "Home", new { surveyid = "" });
 			}
 
-			var configuration = WebConfigurationManager.OpenWebConfiguration("/");
-			var authenticationSection = (AuthenticationSection)configuration.GetSection("system.web/authentication");
-
-			if (authenticationSection.Mode == AuthenticationMode.Forms)
+			if (GetAuthenticationMode() != AuthenticationMode.Windows)
 			{
 				return View("Index", UserLoginModel);
 			}
@@ -93,27 +92,22 @@ namespace Epi.Web.MVC.Controllers
 			{
 				try
 				{
-					var CurrentUserName = System.Web.HttpContext.Current.User.Identity.Name;
-					var UserAD = Utility.WindowsAuthentication.GetCurrentUserFromAd(CurrentUserName);
+					var identity = HttpContext.User?.Identity;
+					if (identity == null || !identity.IsAuthenticated || string.IsNullOrWhiteSpace(identity.Name))
+						return View("Index", UserLoginModel);
+
+					var email = GetDirectoryEmail(identity.Name);
+					if (string.IsNullOrWhiteSpace(email))
+						return View("Index", UserLoginModel);
 					// validate user in EWE system
 					UserRequest User = new UserRequest();
 					User.IsAuthenticated = true;
-					User.User.EmailAddress = UserAD.EmailAddress;
+					User.User.EmailAddress = email;
 
 					UserResponse result = _isurveyFacade.GetUserInfo(User);
 					if (result != null && result.User != null && result.User.Count() > 0)
 					{
-						FormsAuthentication.SetAuthCookie(CurrentUserName.Split('\\')[0].ToString(), false);
-						string UserId = Epi.Web.Enter.Common.Security.Cryptography.Encrypt(result.User[0].UserId.ToString());
-						Session["UserId"] = UserId;
-						//Session["UsertRole"] = result.User.Role;
-						Session["UserHighestRole"] = result.User[0].UserHighestRole;
-
-						Session["UserEmailAddress"] = result.User[0].EmailAddress;
-						Session["UserFirstName"] = result.User[0].FirstName;
-						Session["UserLastName"] = result.User[0].LastName;
-						Session["UGuid"] = result.User[0].UGuid;
-						return RedirectToAction(Epi.Web.MVC.Constants.Constant.INDEX, "Home", new { surveyid = "" });
+						return CompleteSignIn(identity.Name, result.User[0], "");
 					}
 					else
 					{
@@ -122,33 +116,69 @@ namespace Epi.Web.MVC.Controllers
 						return View("Error");
 					}
 				}
-				catch (Exception ex)
+				catch (Exception ex) when (ex is PrincipalException || ex is CommunicationException ||
+					ex is TimeoutException || ex is UnauthorizedAccessException)
 				{
-					//ViewBag.ErrorName = ex.Message;
-					//return View("Error");
+					Trace.TraceWarning("Windows sign-in failed: {0}.", ex.GetType().Name);
 					return View("Index", UserLoginModel);
 				}
 			}
 		}
 
+		protected virtual AuthenticationMode GetAuthenticationMode()
+		{
+			return ((AuthenticationSection)WebConfigurationManager.GetSection("system.web/authentication")).Mode;
+		}
+
+		protected virtual string GetDirectoryEmail(string accountName)
+		{
+			var parts = accountName.Split('\\');
+			if (parts.Length != 2 || parts.Any(string.IsNullOrWhiteSpace))
+				return null;
+
+			using (var user = Utility.WindowsAuthentication.GetCurrentUserFromAd(accountName))
+				return user?.EmailAddress;
+		}
+
+		protected virtual void IssueAuthCookie(string userName)
+		{
+			FormsAuthentication.SetAuthCookie(userName, false);
+		}
+
+		private ActionResult CompleteSignIn(string userName, UserDTO user, string formId)
+		{
+			string userId = Epi.Web.Enter.Common.Security.Cryptography.Encrypt(user.UserId.ToString());
+			IssueAuthCookie(userName);
+			Session["UserId"] = userId;
+			Session["UserHighestRole"] = user.UserHighestRole;
+			Session["UserEmailAddress"] = user.EmailAddress;
+			Session["UserFirstName"] = user.FirstName;
+			Session["UserLastName"] = user.LastName;
+			Session["UGuid"] = user.UGuid;
+			return RedirectToAction(Epi.Web.MVC.Constants.Constant.INDEX, "Home", new { surveyid = formId });
+		}
+
+		private ActionResult RequirePasswordReset(string userName, UserDTO user)
+		{
+			var model = new UserResetPasswordModel { UserName = userName, FirstName = user.FirstName, LastName = user.LastName };
+			ReadPasswordPolicy(model);
+			return ResetPassword(model);
+		}
+
 		private void SetTermOfUse()
 		{
+			if (!string.Equals(_settings["SHOW_TERMS_OF_USE"], "true", StringComparison.OrdinalIgnoreCase))
+				return;
+
 			string filepath = Server.MapPath("~\\Content\\Text\\TermOfUse.txt");
-			string content = string.Empty;
 			try
 			{
-				using (var stream = new StreamReader(filepath))
-				{
-					content = stream.ReadToEnd();
-				}
+				ViewData["TermOfUse"] = System.IO.File.ReadAllText(filepath);
 			}
-			catch (Exception exc)
+			catch (IOException ex)
 			{
-
-			}
-			if (ConfigurationManager.AppSettings["SHOW_TERMS_OF_USE"].ToUpper() == "TRUE")
-			{
-				ViewData["TermOfUse"] = content;
+				Trace.TraceWarning("Unable to load the terms of use: {0}.", ex.GetType().Name);
+				ViewData["TermOfUse"] = string.Empty;
 			}
 		}
 
@@ -157,37 +187,7 @@ namespace Epi.Web.MVC.Controllers
 
 		public ActionResult Index(UserLoginModel Model, string Action, string ReturnUrl)
 		{
-
 			return ValidateUser(Model, ReturnUrl);
-
-			//if (ReturnUrl == null || !ReturnUrl.Contains("/"))
-			//{
-			//    ReturnUrl = "/Home/Index";
-			//}
-
-
-			//Epi.Web.Enter.Common.Message.UserAuthenticationResponse result = _isurveyFacade.ValidateUser(Model.UserName, Model.Password);
-
-			//if (result.UserIsValid)
-			//{
-			//    if (result.User.ResetPassword)
-			//    {
-			//        return ResetPassword(Model.UserName);
-			//    }
-			//    else
-			//    {
-
-			//        FormsAuthentication.SetAuthCookie(Model.UserName, false);
-			//        string UserId = Epi.Web.Enter.Common.Security.Cryptography.Encrypt(result.User.UserId.ToString());
-			//        Session["UserId"] = UserId;
-			//        return RedirectToAction(Epi.Web.MVC.Constants.Constant.INDEX, "Home", new { surveyid = "" });
-			//    }
-			//}
-			//else
-			//{
-			//    ModelState.AddModelError("", "The email or password you entered is incorrect.");
-			//    return View();
-			//}
 		}
 		/// <summary>
 		/// parse and return the responseId from response Url
@@ -304,65 +304,31 @@ namespace Epi.Web.MVC.Controllers
 		private ActionResult ValidateUser(UserLoginModel Model, string ReturnUrl)
 		{
 			SetTermOfUse();
-			string formId = "", pageNumber;
-
-			if (ReturnUrl == null || !ReturnUrl.Contains("/"))
-			{
-				ReturnUrl = "/Home/Index";
-			}
-			else
-			{
-				formId = ReturnUrl.Substring(0, ReturnUrl.IndexOf('/'));
-				pageNumber = ReturnUrl.Substring(ReturnUrl.LastIndexOf('/') + 1);
-			}
+			int slash = ReturnUrl?.IndexOf('/') ?? -1;
+			string formId = slash < 0 ? "" : ReturnUrl.Substring(0, slash);
+			Model = Model ?? new UserLoginModel();
 
 			try
 			{
-				Epi.Web.Enter.Common.Message.UserAuthenticationResponse result = _isurveyFacade.ValidateUser(Model.UserName, Model.Password);
-				if (result.UserIsValid)
+				if (!string.IsNullOrWhiteSpace(Model.UserName) && !string.IsNullOrEmpty(Model.Password))
 				{
-					if (result.User.ResetPassword)
+					var result = _isurveyFacade.ValidateUser(Model.UserName, Model.Password);
+					if (result != null && result.UserIsValid && result.User != null)
 					{
-						UserResetPasswordModel model = new UserResetPasswordModel();
-						model.UserName = Model.UserName;
-						model.FirstName = result.User.FirstName;
-						model.LastName = result.User.LastName;
-						ReadPasswordPolicy(model);
-						return ResetPassword(model);
+						return result.User.ResetPassword
+							? RequirePasswordReset(Model.UserName, result.User)
+							: CompleteSignIn(Model.UserName, result.User, formId);
 					}
-					else
-					{
-
-						FormsAuthentication.SetAuthCookie(Model.UserName, false);
-						string UserId = Epi.Web.Enter.Common.Security.Cryptography.Encrypt(result.User.UserId.ToString());
-						Session["UserId"] = UserId;
-						//Session["UsertRole"] = result.User.Role;
-						Session["UserHighestRole"] = result.User.UserHighestRole;
-						Session["UserEmailAddress"] = result.User.EmailAddress;
-						Session["UserFirstName"] = result.User.FirstName;
-						Session["UserLastName"] = result.User.LastName;
-						Session["UGuid"] = result.User.UGuid;
-						return RedirectToAction(Epi.Web.MVC.Constants.Constant.INDEX, "Home", new { surveyid = formId });
-						//return Redirect(ReturnUrl);
-					}
-				}
-				//else
-				{
-					ModelState.AddModelError("", "The email or password you entered is incorrect.");
-					Model.ViewValidationSummary = true;
-					return View(Model);
 				}
 			}
-			catch (Exception)
+			catch (Exception ex) when (ex is CommunicationException || ex is TimeoutException)
 			{
-				ModelState.AddModelError("", "The email or password you entered is incorrect.");
-				Model.ViewValidationSummary = true;
-				return View(Model);
-				throw;
+				Trace.TraceWarning("Forms sign-in failed: {0}.", ex.GetType().Name);
 			}
 
-
-
+			ModelState.AddModelError("", "The email or password you entered is incorrect.");
+			Model.ViewValidationSummary = true;
+			return View(Model);
 		}
 
 		private bool ValidatePassword(UserResetPasswordModel Model)

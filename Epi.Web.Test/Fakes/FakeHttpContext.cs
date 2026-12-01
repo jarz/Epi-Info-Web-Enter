@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Security.Principal;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Routing;
@@ -90,6 +91,7 @@ namespace Epi.Web.MVC.Test.Fakes
         public override HttpRequestBase Request { get { return _request; } }
         public override HttpResponseBase Response { get { return _response; } }
         public override HttpSessionStateBase Session { get { return _session; } }
+        public override IPrincipal User { get; set; }
         public override IDictionary Items { get { return _items; } }
         public override DateTime Timestamp { get { return new DateTime(2024, 1, 1); } }
     }

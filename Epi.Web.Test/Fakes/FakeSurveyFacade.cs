@@ -22,6 +22,8 @@ namespace Epi.Web.MVC.Test.Fakes
         public SurveyAnswerResponse FormResponses { get; set; }
         public SurveyAnswerResponse SurveyAnswerResponse { get; set; }
         public UserResponse UserResponse { get; set; } = new UserResponse { User = new List<UserDTO>() };
+        public Func<string, string, UserAuthenticationResponse> PasswordSignIn { get; set; }
+        public Func<string, bool, UserAuthenticationResponse> FederatedSignIn { get; set; }
         public PublishReportResponse Report { get; set; }
         public Exception UpdateResponseStatusFailure { get; set; }
 
@@ -111,8 +113,17 @@ namespace Epi.Web.MVC.Test.Fakes
         public MvcDynamicForms.Form GetSurveyFormData(string surveyId, int pageNumber, SurveyAnswerDTO surveyAnswerDTO, bool IsMobileDevice, List<SurveyAnswerDTO> _SurveyAnswerDTOList = null, List<FormsHierarchyDTO> FormsHierarchyDTOList = null, bool IsAndroid = false, bool SetAllDropDownValues = true) { throw NotUsed(nameof(GetSurveyFormData)); }
         public SurveyAnswerDTO CreateSurveyAnswer(string surveyId, string responseId, int UserId, bool IsChild = false, string RelateResponseId = "", bool IsEditMode = false, int CurrentOrgId = -1) { throw NotUsed(nameof(CreateSurveyAnswer)); }
         public void UpdateSurveyResponse(SurveyInfoModel surveyInfoModel, string responseId, MvcDynamicForms.Form form, SurveyAnswerDTO surveyAnswerDTO, bool IsSubmited, bool IsSaved, int PageNumber, int UserId) { throw NotUsed(nameof(UpdateSurveyResponse)); }
-        public UserAuthenticationResponse ValidateUser(string userName, string password) { throw NotUsed(nameof(ValidateUser)); }
-        public UserAuthenticationResponse GetAuthenticatedUser(string userName, bool isSAMS = false) { throw NotUsed(nameof(GetAuthenticatedUser)); }
+        public UserAuthenticationResponse ValidateUser(string userName, string password)
+        {
+            if (PasswordSignIn == null) throw NotUsed(nameof(ValidateUser));
+            return PasswordSignIn(userName, password);
+        }
+
+        public UserAuthenticationResponse GetAuthenticatedUser(string userName, bool isSAMS = false)
+        {
+            if (FederatedSignIn == null) throw NotUsed(nameof(GetAuthenticatedUser));
+            return FederatedSignIn(userName, isSAMS);
+        }
         public void UpdatePassCode(string responseId, string passcode) { throw NotUsed(nameof(UpdatePassCode)); }
         public UserAuthenticationResponse GetAuthenticationResponse(string responseId) { throw NotUsed(nameof(GetAuthenticationResponse)); }
         public ISurveyAnswerRepository GetSurveyAnswerRepository() { throw NotUsed(nameof(GetSurveyAnswerRepository)); }
