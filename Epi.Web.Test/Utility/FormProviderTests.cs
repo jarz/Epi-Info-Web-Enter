@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using System.Linq;
+using System.Web.Mvc;
 using Epi.Web.MVC.Test.Fakes;
 using Epi.Web.MVC.Utility;
 using MvcDynamicForms;
@@ -79,6 +81,32 @@ namespace Epi.Web.MVC.Test.Utility
 
             Assert.That(Input(form, "textbox2").Response, Is.EqualTo("synthetic answer"));
             Assert.That(Input(form, "textbox1").Response, Is.Null.Or.Empty);
+        }
+
+        private sealed class BindingController : Controller
+        {
+            public void UpdateSurveyForm(Form form) { UpdateModel(form); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Mvc_Binds_Posted_Fields_To_The_Existing_Survey_Form(bool mobile)
+        {
+            Form form = mobile ? MobileForm() : DesktopForm();
+            Input(form, "textbox2").Response = "unchanged";
+            using (var controller = new BindingController())
+            {
+                var posted = ControllerTestContext.Attach(controller).Request.Form;
+                posted.Add(form.FieldPrefix + "textbox1", "edited");
+                posted.Add(form.FieldPrefix + "numerictextbox", "42");
+                controller.ValueProvider = new NameValueCollectionValueProvider(posted, CultureInfo.InvariantCulture);
+
+                controller.UpdateSurveyForm(form);
+            }
+
+            Assert.That(Input(form, "textbox1").Response, Is.EqualTo("edited"));
+            Assert.That(Input(form, "numerictextbox").Response, Is.EqualTo("42"));
+            Assert.That(Input(form, "textbox2").Response, Is.EqualTo("unchanged"));
         }
 
         [Test]
