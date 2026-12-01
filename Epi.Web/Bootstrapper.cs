@@ -42,15 +42,15 @@ namespace Epi.Web.MVC
             //ConfigureInjectionFor is the API to configure injection for a particular type e.g. DataServiceClient proxy class
             //InjectionConstructor: creates an instance of Microsoft.Practices.Unity.InjectionConstructor that looks for a constructor with the given set of parameters
             // e.g. container.RegisterType<ITestService, TestService>();            
-            
+
+            container.RegisterType<SurveyResponseXML, SurveyResponseXML>()
+                .Configure<InjectedMembers>()
+                .ConfigureInjectionFor<SurveyResponseXML>(new InjectionConstructor());
             container.RegisterType<Epi.Web.Enter.Common.Message.SurveyInfoRequest, Epi.Web.Enter.Common.Message.SurveyInfoRequest>();
             if (IsIntegrated)
             {
 
                 container.RegisterType<Epi.Web.WCF.SurveyService.IEWEDataService, Epi.Web.WCF.SurveyService.EWEDataService>();
-                container.RegisterType<SurveyResponseXML, SurveyResponseXML>()
-                    .Configure<InjectedMembers>()
-                    .ConfigureInjectionFor<SurveyResponseXML>(new InjectionConstructor());
 
                 container.RegisterType<Epi.Web.MVC.Repositories.Core.ISurveyInfoRepository, Epi.Web.MVC.Repositories.IntegratedSurveyInfoRepository>();
                 container.RegisterType<Epi.Web.MVC.Repositories.Core.IReportRepository, Epi.Web.MVC.Repositories.IntegratedReportInfoRepository>();

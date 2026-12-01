@@ -258,6 +258,20 @@ namespace Epi.Web.MVC.DataServiceClient {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IEWEDataService/GetSurveyControlList", ReplyAction="http://tempuri.org/IEWEDataService/GetSurveyControlListResponse")]
         System.Threading.Tasks.Task<Epi.Web.Enter.Common.Message.SurveyControlsResponse> GetSurveyControlListAsync(Epi.Web.Enter.Common.Message.SurveyControlsRequest pRequestMessage);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IEWEDataService/GetSurveyReportList", ReplyAction="http://tempuri.org/IEWEDataService/GetSurveyReportListResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Epi.Web.Enter.Common.Exception.CustomFaultException), Action="http://tempuri.org/IEWEDataService/GetSurveyReportListCustomFaultExceptionFault", Name="CustomFaultException", Namespace="http://www.yourcompany.com/types/")]
+        Epi.Web.Enter.Common.Message.PublishReportResponse GetSurveyReportList(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IEWEDataService/GetSurveyReportList", ReplyAction="http://tempuri.org/IEWEDataService/GetSurveyReportListResponse")]
+        System.Threading.Tasks.Task<Epi.Web.Enter.Common.Message.PublishReportResponse> GetSurveyReportListAsync(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IEWEDataService/GetSurveyReport", ReplyAction="http://tempuri.org/IEWEDataService/GetSurveyReportResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Epi.Web.Enter.Common.Exception.CustomFaultException), Action="http://tempuri.org/IEWEDataService/GetSurveyReportCustomFaultExceptionFault", Name="CustomFaultException", Namespace="http://www.yourcompany.com/types/")]
+        Epi.Web.Enter.Common.Message.PublishReportResponse GetSurveyReport(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IEWEDataService/GetSurveyReport", ReplyAction="http://tempuri.org/IEWEDataService/GetSurveyReportResponse")]
+        System.Threading.Tasks.Task<Epi.Web.Enter.Common.Message.PublishReportResponse> GetSurveyReportAsync(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -557,6 +571,22 @@ namespace Epi.Web.MVC.DataServiceClient {
         
         public System.Threading.Tasks.Task<Epi.Web.Enter.Common.Message.SurveyControlsResponse> GetSurveyControlListAsync(Epi.Web.Enter.Common.Message.SurveyControlsRequest pRequestMessage) {
             return base.Channel.GetSurveyControlListAsync(pRequestMessage);
+        }
+
+        public Epi.Web.Enter.Common.Message.PublishReportResponse GetSurveyReportList(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest) {
+            return base.Channel.GetSurveyReportList(publishReportRequest);
+        }
+
+        public System.Threading.Tasks.Task<Epi.Web.Enter.Common.Message.PublishReportResponse> GetSurveyReportListAsync(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest) {
+            return base.Channel.GetSurveyReportListAsync(publishReportRequest);
+        }
+
+        public Epi.Web.Enter.Common.Message.PublishReportResponse GetSurveyReport(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest) {
+            return base.Channel.GetSurveyReport(publishReportRequest);
+        }
+
+        public System.Threading.Tasks.Task<Epi.Web.Enter.Common.Message.PublishReportResponse> GetSurveyReportAsync(Epi.Web.Enter.Common.Message.PublishReportRequest publishReportRequest) {
+            return base.Channel.GetSurveyReportAsync(publishReportRequest);
         }
     }
 }
