@@ -94,6 +94,7 @@
     <Compile Include="Security\KeyMaterialTests.cs" />
     <Compile Include="Security\KeyRotationTests.cs" />
     <Compile Include="Security\PasswordSaltTests.cs" />
+    <Compile Include="Security\PublisherAuthorizationTests.cs" />
     <Compile Include="Security\UserSignInTests.cs" />
     <Compile Include="Utility\FormProviderTests.cs" />
     <Compile Include="Utility\SurveyHelperTests.cs" />
