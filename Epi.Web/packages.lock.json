@@ -1,0 +1,332 @@
+{
+  "version": 2,
+  "dependencies": {
+    ".NETFramework,Version=v4.8": {
+      "CommonServiceLocator": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "RJjv0yxm+Fk/ak/CVMTGr0ng7g/nudkVYos4eQrIDpth3BdE1j7J2ddRm8FXtOoIZbgDqTU6hKq5zoackwL3HQ=="
+      },
+      "EntityFramework": {
+        "type": "Direct",
+        "requested": "[6.5.2, )",
+        "resolved": "6.5.2",
+        "contentHash": "8iOcnaKcgkWh35s8EhknnENNwwqvrBJ7jeNbQITbGo1mIeIOhGPfVdNOXZ3Y496T6e6wfXvz0WeXlgMdcgVYSA=="
+      },
+      "jQuery": {
+        "type": "Direct",
+        "requested": "[1.6.4, )",
+        "resolved": "1.6.4",
+        "contentHash": "8RzoZQFeFYL/cINRXksLWyl8D5TKctZ/2G8hrlOLLM5OgFNI9h3t3l5tB+BBbsBUxaPUageVe0p9ruU5jrFeow=="
+      },
+      "jquery.mobile": {
+        "type": "Direct",
+        "requested": "[0.5.3, )",
+        "resolved": "0.5.3",
+        "contentHash": "efcqWOt4d71Sqbpk4oZ/phpTg8zKKws/mqNOnjzAhmpFhAuknZe7dstIKthOlzekTKZpi+V5Hi9HJzcXQDaKEA==",
+        "dependencies": {
+          "jquery": "1.6.0"
+        }
+      },
+      "jQuery.UI.Combined": {
+        "type": "Direct",
+        "requested": "[1.8.11, )",
+        "resolved": "1.8.11",
+        "contentHash": "48sMGt6ya5UbW5S5J/vrUabl8MqDgi3yIQX7zFWlPQQTRoBWluHWs18ze4Tmwy6Am3uab6P8zt420U+0XJ9AbA==",
+        "dependencies": {
+          "jQuery": "1.4.4"
+        }
+      },
+      "jQuery.Validation": {
+        "type": "Direct",
+        "requested": "[1.8.1, )",
+        "resolved": "1.8.1",
+        "contentHash": "zn1NCKe+a/zx5ylKyhQZWhI49QDgszv4AAKUm03UwW2NT6G/AxXOAkXpWEX0LwpfRuhVvVovB2HathVqvE328A==",
+        "dependencies": {
+          "jQuery": "1.3.2"
+        }
+      },
+      "jQuery.vsdoc": {
+        "type": "Direct",
+        "requested": "[1.6.0, )",
+        "resolved": "1.6.0",
+        "contentHash": "EKBaFKv/dZDsl/6prnXwN+uYk74/ut0URqYb7DD0HtA3mtcqDBImyDzRFHl8BydNIhZ6u1Uc+lM0GXaRh3dW3Q==",
+        "dependencies": {
+          "jQuery": "(, )"
+        }
+      },
+      "knockoutjs": {
+        "type": "Direct",
+        "requested": "[2.0.0, )",
+        "resolved": "2.0.0",
+        "contentHash": "hGhvFqFUhuZRU5CsDJqDEPbuVDxpImC5I90KZw6fQI114On9xJozJNj5Bw1ckRudwtvHlP9rvtJCJQriMHCpuw=="
+      },
+      "Microsoft.AspNet.Cors": {
+        "type": "Direct",
+        "requested": "[5.2.9, )",
+        "resolved": "5.2.9",
+        "contentHash": "LUjfvaOu0q9bz523CYmIE06Q9EttrpKuRLm3T83spF6oX+dYiFlLJFLm4RveGKq/puRJC5KTnXdbWGLqM783jA=="
+      },
+      "Microsoft.AspNet.Mvc": {
+        "type": "Direct",
+        "requested": "[5.3.0, )",
+        "resolved": "5.3.0",
+        "contentHash": "Q1LcXRqTPmbXJAdf45PsxI6JYnCQP4vBfPCgDFd4dYf8ojxFTo4PH333PC4TzbOqRHxrUWGwgBdcR5T2jNwpHQ==",
+        "dependencies": {
+          "Microsoft.AspNet.Razor": "3.3.0",
+          "Microsoft.AspNet.WebPages": "3.3.0"
+        }
+      },
+      "Microsoft.AspNet.Providers": {
+        "type": "Direct",
+        "requested": "[1.1.0, )",
+        "resolved": "1.1.0",
+        "contentHash": "BJ3kL8M6MHvvkiaMcfsf6O4Cp78VkjM8OF3m2S/EZC908Hfr6iyE2tImpdwbS0TCOG7OsQkcGFARJqYc2Oc0Yg==",
+        "dependencies": {
+          "Microsoft.AspNet.Providers.Core": "1.0.0"
+        }
+      },
+      "Microsoft.AspNet.Providers.Core": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "Bi9hBOJkHfuc/J2FVzd//xpPS82kvlKnnCCk0Qx57ObtsDTMtkqDNCT/02q3rLmoAEKPRiNREZr3Vqcw3mYfzw=="
+      },
+      "Microsoft.AspNet.Razor": {
+        "type": "Direct",
+        "requested": "[3.3.0, )",
+        "resolved": "3.3.0",
+        "contentHash": "5vJ0UKE/n381qcaKwFHxCwzb/YVuHzrm155iTgQhiv7+xdg2PE+54u+NPqu6C9AeRVOiwbh8/EOZwD16bLvWkg=="
+      },
+      "Microsoft.AspNet.Web.Optimization": {
+        "type": "Direct",
+        "requested": "[1.0.0-beta2, )",
+        "resolved": "1.0.0-beta2",
+        "contentHash": "qS7AvBVJedrhS8cp3mPLh5f6xQVwqsxYebYz7NcEOAWFTE/ZyeFWW4bo2aII1J3tKLJMqlMic1KS41oLKA2VgQ==",
+        "dependencies": {
+          "Microsoft.Web.Infrastructure": "1.0.0",
+          "WebGrease": "1.0.0"
+        }
+      },
+      "Microsoft.AspNet.WebApi": {
+        "type": "Direct",
+        "requested": "[5.2.9, )",
+        "resolved": "5.2.9",
+        "contentHash": "jVd73J1CWj1iRf72WWnn6vkLH63QbyAJT/M16UfmF6uEsS6bK2mJz3gfFg66Au4p8uA7FgaZiWkh5wqRGNXMjQ==",
+        "dependencies": {
+          "Microsoft.AspNet.WebApi.WebHost": "[5.2.9, 5.3.0)"
+        }
+      },
+      "Microsoft.AspNet.WebApi.Client": {
+        "type": "Direct",
+        "requested": "[5.2.9, )",
+        "resolved": "5.2.9",
+        "contentHash": "cuVhPjjNMSEFpKXweMNBbsG4RUFuuZpFBm8tSyw309U9JEjcnbB6n3EPb4xwgcy9bJ38ctIbv5G8zXUBhlrPWw==",
+        "dependencies": {
+          "Newtonsoft.Json": "6.0.4"
+        }
+      },
+      "Microsoft.AspNet.WebApi.Core": {
+        "type": "Direct",
+        "requested": "[5.2.9, )",
+        "resolved": "5.2.9",
+        "contentHash": "9C0/gBUeMBjorRFSmR5Z2j5wznf9BP5SddN+OZE7X0BpXgivBZTZ42d0h8tIjJzSLHYVCU4HZBf51+cidCY4fQ==",
+        "dependencies": {
+          "Microsoft.AspNet.WebApi.Client": "5.2.9"
+        }
+      },
+      "Microsoft.AspNet.WebApi.WebHost": {
+        "type": "Direct",
+        "requested": "[5.2.9, )",
+        "resolved": "5.2.9",
+        "contentHash": "+mQWEe0/mWdEccKszPI7QOLduYH0ZSl1AjdRXLlM6jKrhS3LnLMBg2WuLEIlQcCS7GCs4GU5LlhycArgg3j84g==",
+        "dependencies": {
+          "Microsoft.AspNet.WebApi.Core": "[5.2.9, 5.3.0)"
+        }
+      },
+      "Microsoft.AspNet.WebPages": {
+        "type": "Direct",
+        "requested": "[3.3.0, )",
+        "resolved": "3.3.0",
+        "contentHash": "2ATJrA8KNx2EpBWNjwy4P+NjQ06cZWjYsTZ5NqGNIHaU/i3NKmtpoaE90NGmVRaKF5rryGfADnvPQ56f61OuWg==",
+        "dependencies": {
+          "Microsoft.AspNet.Razor": "3.3.0",
+          "Microsoft.Web.Infrastructure": "1.0.0"
+        }
+      },
+      "Microsoft.IdentityModel.JsonWebTokens": {
+        "type": "Direct",
+        "requested": "[5.7.0, )",
+        "resolved": "5.7.0",
+        "contentHash": "zWeKWLdKdA9hbxEFBMCrImfbcHGSbwXJh4Q7dE2xIqDcaG+Uect+QUTSuXLsibtGG7/CwjhZgjZx7cl3KuRoXA==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Tokens": "5.7.0",
+          "Newtonsoft.Json": "13.0.1"
+        }
+      },
+      "Microsoft.IdentityModel.Logging": {
+        "type": "Direct",
+        "requested": "[5.7.0, )",
+        "resolved": "5.7.0",
+        "contentHash": "ciNPEQSnOXlhLBjylS2B8QLQhmWFXBAzbKyxpswLd9NHheCKoyC1zFU46W36Oj/Bx+RpYuOWkq1FZgnu8DqH2g=="
+      },
+      "Microsoft.IdentityModel.Tokens": {
+        "type": "Direct",
+        "requested": "[5.7.0, )",
+        "resolved": "5.7.0",
+        "contentHash": "hj7eUanB5f8ap9e4I+iVY0Fbm9Uh0tG1UlZq3Z+EGq9nbDUOn8ml3N5YotNQX6XD0q/Upe16tt0jkAIVIWKrWg==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Logging": "5.7.0",
+          "Newtonsoft.Json": "13.0.1"
+        }
+      },
+      "Microsoft.jQuery.Unobtrusive.Ajax": {
+        "type": "Direct",
+        "requested": "[2.0.20505, )",
+        "resolved": "2.0.20505",
+        "contentHash": "nVAzsOZRl7UtHcgIpG3A1F8lChK4AXnKAG9C8TzTlNPuIcQNDkGBV0Y51U2+MYKuC8tSHx7ts02R8n+5T0zoTA==",
+        "dependencies": {
+          "jQuery": "[1.4.4, 2.0.0)"
+        }
+      },
+      "Microsoft.jQuery.Unobtrusive.Validation": {
+        "type": "Direct",
+        "requested": "[2.0.20505, )",
+        "resolved": "2.0.20505",
+        "contentHash": "NYoxu6axbNMc2cYwcScFeA1M6qIyZbS6P0tFnF8JRN5us2tmsPB4qsD6So0XA8CyAI/g/TWvAZSedR/VhTWR9Q==",
+        "dependencies": {
+          "jQuery.Validation": "[1.8.0, 2.0.0)"
+        }
+      },
+      "Microsoft.Web.Infrastructure": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "FNmvLn5m2LTU/Rs2KWVo0SIIh9Ek+U0ojex7xeDaSHw/zgEP77A8vY5cVWgUtBGS8MJfDGNn8rpXJWEIQaPwTg=="
+      },
+      "Modernizr": {
+        "type": "Direct",
+        "requested": "[2.0.6, )",
+        "resolved": "2.0.6",
+        "contentHash": "00sUdD8JvygHM7jEHOxJspxNOZ/PemaCP5NKi+dtkxXVysYNhKB/eF5kc2U9LWgwYwP/9ny1KRH3BCbqBTCBuw=="
+      },
+      "Newtonsoft.Json": {
+        "type": "Direct",
+        "requested": "[13.0.4, )",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      },
+      "System.IdentityModel.Tokens.Jwt": {
+        "type": "Direct",
+        "requested": "[5.7.0, )",
+        "resolved": "5.7.0",
+        "contentHash": "9whmG+NvaZaTVW27i7CWiEMWAndDC4JpHg6FhZgYzFOQidscBmwu8qeGsTi0YL/HdqxmNzWqsni591dPgMYB0g==",
+        "dependencies": {
+          "Microsoft.IdentityModel.JsonWebTokens": "5.7.0",
+          "Microsoft.IdentityModel.Tokens": "5.7.0",
+          "Newtonsoft.Json": "13.0.1"
+        }
+      },
+      "Unity": {
+        "type": "Direct",
+        "requested": "[2.1.505, )",
+        "resolved": "2.1.505",
+        "contentHash": "nln8FUuLPocfHTGiXsCDSFCr/K5yCTIkrQdhWy9DPfGQea++hU5Ko84mpuTL6BzhT/SfIhhBrGMhlxzN59bY/A==",
+        "dependencies": {
+          "CommonServiceLocator": "1.0.0"
+        }
+      },
+      "Unity.Mvc3": {
+        "type": "Direct",
+        "requested": "[1.1.0, )",
+        "resolved": "1.1.0",
+        "contentHash": "EP0N/HGLOSqKXqGjFZ8tV08TlEOx4FoAXK7enMigkryDVPiOzRJbnt8knE52bUoMj7WPupUbYMgsCcH4aWdu5A==",
+        "dependencies": {
+          "Unity": "2.1.505"
+        }
+      },
+      "WebGrease": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "x9ioThLXzYQiOx2UFJ73zzFBRbiWY1NFA1J2ZeNJVgaNJJiqDoJane0zEXRe8zifXH/KT1waPb9LE6mkTnRPUQ=="
+      },
+      "epi.web.bll": {
+        "type": "Project",
+        "dependencies": {
+          "CommonServiceLocator": "[1.3.0, )",
+          "Epi.Web.EF": "[1.0.0, )",
+          "Epi.Web.Enter.Common": "[1.0.0, )",
+          "Epi.Web.Interfaces": "[1.0.0, )",
+          "Unity": "[4.0.1, )"
+        }
+      },
+      "epi.web.checkcodeengine": {
+        "type": "Project"
+      },
+      "Epi.Web.DynamicForms": {
+        "type": "Project",
+        "dependencies": {
+          "EnterpriseLibrary.TransientFaultHandling": "[6.0.1304, )",
+          "EnterpriseLibrary.TransientFaultHandling.Data": "[6.0.1304.1, )",
+          "Epi.Web.CheckCodeEngine": "[1.0.0, )",
+          "Epi.Web.Enter.Common": "[1.0.0, )",
+          "Microsoft.AspNet.Mvc": "[5.3.0, )",
+          "Microsoft.AspNet.Razor": "[3.3.0, )",
+          "Microsoft.AspNet.WebPages": "[3.3.0, )",
+          "Microsoft.Web.Infrastructure": "[1.0.0, )",
+          "Newtonsoft.Json": "[13.0.4, )"
+        }
+      },
+      "epi.web.ef": {
+        "type": "Project",
+        "dependencies": {
+          "EntityFramework": "[6.5.2, )",
+          "Epi.Web.Enter.Common": "[1.0.0, )",
+          "Epi.Web.Interfaces": "[1.0.0, )"
+        }
+      },
+      "Epi.Web.Enter.Common": {
+        "type": "Project",
+        "dependencies": {
+          "Newtonsoft.Json": "[13.0.4, )"
+        }
+      },
+      "epi.web.interfaces": {
+        "type": "Project",
+        "dependencies": {
+          "Epi.Web.Enter.Common": "[1.0.0, )"
+        }
+      },
+      "epi.web.wcf.surveyservice": {
+        "type": "Project",
+        "dependencies": {
+          "Epi.Web.BLL": "[1.0.0, )",
+          "Epi.Web.EF": "[1.0.0, )",
+          "Epi.Web.Enter.Common": "[1.0.0, )",
+          "Epi.Web.Interfaces": "[1.0.0, )"
+        }
+      },
+      "EnterpriseLibrary.TransientFaultHandling": {
+        "type": "CentralTransitive",
+        "requested": "[6.0.1304, )",
+        "resolved": "6.0.1304",
+        "contentHash": "sgRoEFLCYkifLnzAu8zsfnqmCmIFR4zyTxyi4oFD7GyGGaD4pHwuGlrgNeGIASrk4G81eWRjkoVHApeRaB50Ew=="
+      },
+      "EnterpriseLibrary.TransientFaultHandling.Data": {
+        "type": "CentralTransitive",
+        "requested": "[6.0.1304.1, )",
+        "resolved": "6.0.1304.1",
+        "contentHash": "hhMw7Kpb8rmi5lyiCJ4OrJM1EQIftjFMfHBheE/AtJegBsk6ex8DRymEaSFIxnbsUbVdHJVD9Vv1Pr2EkbHLxQ==",
+        "dependencies": {
+          "EnterpriseLibrary.TransientFaultHandling": "6.0.0"
+        }
+      }
+    },
+    ".NETFramework,Version=v4.8/win": {},
+    ".NETFramework,Version=v4.8/win-arm64": {},
+    ".NETFramework,Version=v4.8/win-x64": {},
+    ".NETFramework,Version=v4.8/win-x86": {}
+  }
+}
