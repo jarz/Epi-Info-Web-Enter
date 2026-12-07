@@ -1,0 +1,77 @@
+{
+  "version": 2,
+  "dependencies": {
+    ".NETFramework,Version=v4.8": {
+      "EntityFramework": {
+        "type": "Direct",
+        "requested": "[6.5.2, )",
+        "resolved": "6.5.2",
+        "contentHash": "8iOcnaKcgkWh35s8EhknnENNwwqvrBJ7jeNbQITbGo1mIeIOhGPfVdNOXZ3Y496T6e6wfXvz0WeXlgMdcgVYSA=="
+      },
+      "epi.web.bll": {
+        "type": "Project",
+        "dependencies": {
+          "CommonServiceLocator": "[1.3.0, )",
+          "Epi.Web.EF": "[1.0.0, )",
+          "Epi.Web.Enter.Common": "[1.0.0, )",
+          "Epi.Web.Interfaces": "[1.0.0, )",
+          "Unity": "[4.0.1, )"
+        }
+      },
+      "epi.web.ef": {
+        "type": "Project",
+        "dependencies": {
+          "EntityFramework": "[6.5.2, )",
+          "Epi.Web.Enter.Common": "[1.0.0, )",
+          "Epi.Web.Interfaces": "[1.0.0, )"
+        }
+      },
+      "Epi.Web.Enter.Common": {
+        "type": "Project",
+        "dependencies": {
+          "Newtonsoft.Json": "[13.0.4, )"
+        }
+      },
+      "epi.web.interfaces": {
+        "type": "Project",
+        "dependencies": {
+          "Epi.Web.Enter.Common": "[1.0.0, )"
+        }
+      },
+      "epi.web.wcf.surveyservice": {
+        "type": "Project",
+        "dependencies": {
+          "Epi.Web.BLL": "[1.0.0, )",
+          "Epi.Web.EF": "[1.0.0, )",
+          "Epi.Web.Enter.Common": "[1.0.0, )",
+          "Epi.Web.Interfaces": "[1.0.0, )"
+        }
+      },
+      "CommonServiceLocator": {
+        "type": "CentralTransitive",
+        "requested": "[1.3.0, )",
+        "resolved": "1.3.0",
+        "contentHash": "fbjO0SNwbOFPdwVfyqv+B7gIJ2CVBOFPKqn1mDDECK7KER8jFaOdcvroFYoAHa0ktPbxi5s+15qOLnA96f8GSA=="
+      },
+      "Newtonsoft.Json": {
+        "type": "CentralTransitive",
+        "requested": "[13.0.4, )",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      },
+      "Unity": {
+        "type": "CentralTransitive",
+        "requested": "[4.0.1, )",
+        "resolved": "4.0.1",
+        "contentHash": "FQxLlryE47Y5xY7wJfToUrwtyLsgNJK0jK6sPfNC3YUsjzSX7ILXLA4EX8zVxFPOaIMTJBXRIKrnQ/lsECLufg==",
+        "dependencies": {
+          "CommonServiceLocator": "1.3.0"
+        }
+      }
+    },
+    ".NETFramework,Version=v4.8/win": {},
+    ".NETFramework,Version=v4.8/win-arm64": {},
+    ".NETFramework,Version=v4.8/win-x64": {},
+    ".NETFramework,Version=v4.8/win-x86": {}
+  }
+}

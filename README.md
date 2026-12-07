@@ -19,6 +19,14 @@ The project orginally started on Codeplex: https://ewe.codeplex.com/
 It was migrated to Github on August 21, 2017. 
 The repository can be cloned to your machine and opened in Visual Studio. It should be 
 able to compile after restoring nuget package and .NET and ASP.NET MVC dependencies.
+Restore packages explicitly before building; the obsolete checked-in NuGet executable and in-build restore targets are no longer used. [NuGet.Config](NuGet.Config) declares the public feed and places `packages.config` restores in the ignored repository `packages` directory. PackageReference uses the global NuGet cache or `NUGET_PACKAGES` when set. Classic web projects retain `packages.config` during the incremental PackageReference migration.
+The Common, DynamicForms, EF and business-logic libraries and WCF host use PackageReference with [central versions](Directory.Packages.props) and lock files ([Common](Epi.Web.Common/packages.lock.json), [DynamicForms](Epi.DynamicForms.Core/packages.lock.json), [EF](Epi.Web.EF/packages.lock.json), [business logic](EIWS_BLL_Core/packages.lock.json), [WCF host](Epi.Web.WCF.PublishServer/packages.lock.json)), retaining .NET Framework 4.8 and their existing dependency versions. CI restores these graphs in locked mode; review central-version and lock-file updates together.
+The [test project](Epi.Web.Test/Epi.Web.Test.csproj) also uses locked PackageReference. On .NET Framework 4.8 NuGet selects the framework-provided ValueTuple implementation rather than copying the legacy package DLL into the test output.
+Generated `bin` and `obj` files are not tracked. The MVC host restores Unity
+2.1.505.0 and Unity.Mvc3 1.1, matching its earlier published DLLs, and uses the
+existing checked-in plugin and parser binaries in `Epi.Web.CheckCodeEngine`.
+The WCF host explicitly restores EF 6.5.2 so its published site includes the
+configured SQL Server provider.
 In the multi-repository Epi Info workspace, see [the workspace build instructions](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md) for the verified Windows MSBuild command and private .NET Framework 4.5.1 reference assemblies. DynamicForms and the web application now use their check-code/Common source projects rather than configuration-specific or stale application DLLs. Compilation alone does not validate hosting or database/service connectivity.
 The fork's [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests and manual dispatch using pinned workspace, database and Survey API revisions. It exercises the unit baseline and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.
 The database for the project can be found in Epi Info Web Database repository:
