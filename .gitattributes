@@ -1,0 +1,5 @@
+Epi.Web/Scripts/jquery-report-3.8.0.min.js -text
+Epi.Web/Scripts/jquery-migrate-report-3.6.0.min.js -text
+Epi.Web/Scripts/jquery-ui-report-1.13.3.min.js -text
+Epi.Web/Content/css/*report-LICENSE.txt -text
+Epi.Web/Content/css/jquery-ui-report/** -text

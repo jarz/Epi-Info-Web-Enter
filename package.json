@@ -1,0 +1,21 @@
+{
+  "name": "epi-info-web-enter-assets",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "22.23.5",
+    "npm": "10.9.9"
+  },
+  "volta": {
+    "node": "22.23.5"
+  },
+  "scripts": {
+    "assets:restore": "node scripts/restore-assets.cjs",
+    "assets:test": "node --test scripts/restore-assets.test.cjs"
+  },
+  "dependencies": {
+    "jquery": "3.8.0",
+    "jquery-migrate": "3.6.0",
+    "jquery-ui-dist": "1.13.3"
+  }
+}
