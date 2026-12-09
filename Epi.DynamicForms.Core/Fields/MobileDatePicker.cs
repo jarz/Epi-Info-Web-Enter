@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Web.Mvc;
@@ -40,11 +41,13 @@ namespace MvcDynamicForms.Fields
             var txt = new TagBuilder("input");
             txt.Attributes.Add("name", inputName);
             txt.Attributes.Add("id", inputName);
-            txt.Attributes.Add("type", "text");
-            txt.Attributes.Add("Theme", "b");
-            txt.Attributes.Add("data-role", "datebox");
-            txt.Attributes.Add("data-options", "{\"mode\": \"datebox\", \"pickPageButtonTheme\": \"e\", \"pickPageInputTheme\":\"e\", \"pickPageFlipButtonTheme\":\"a\", \"pickPageTheme\":\"e\" ,  \"useNewStyle\":true}");
-            txt.Attributes.Add("value", Value);
+            var nativeDateValue = GetNativeDateValue(Value);
+            txt.Attributes.Add("type", nativeDateValue == null ? "text" : "date");
+            txt.Attributes.Add("value", nativeDateValue ?? Value);
+            if (Required)
+            {
+                txt.Attributes.Add("required", "required");
+            }
 
            // string InputFieldStyle = GetInputFieldStyle(_InputFieldfontstyle.ToString(), _InputFieldfontSize, _InputFieldfontfamily.ToString());         
             ////////////Check code start//////////////////
@@ -82,7 +85,7 @@ namespace MvcDynamicForms.Fields
             //{
             //    txt.Attributes.Add("disabled", "disabled");
             //}
-            txt.Attributes.Add("class", GetControlClass(Value));
+            txt.Attributes.Add("class", GetControlClass(Value, nativeDateValue != null));
             txt.Attributes.Add("data-prompt-position", "topLeft:15");
             //txt.Attributes.Add("style", "position:absolute;left:" + _left.ToString() + "px;top:" + _top.ToString() + "px" + ";width:" + _ControlWidth.ToString() + "px" + ErrorStyle + ";" + IsHiddenStyle + ";" + IsHighlightedStyle);
 
@@ -153,9 +156,36 @@ namespace MvcDynamicForms.Fields
         }
 
 
+        private static string GetNativeDateValue(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            if (string.Equals(value.Trim(), "SYSTEMDATE", StringComparison.OrdinalIgnoreCase))
+            {
+                return DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            }
+
+            DateTime date;
+            var formats = new[] { "yyyy-MM-dd", "yyyy/MM/dd", "M/d/yyyy", "MM/dd/yyyy", "M-d-yyyy", "MM-dd-yyyy" };
+            if (DateTime.TryParseExact(value.Trim(), formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
+            {
+                return date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            }
+
+            return null;
+        }
+
         public string GetControlClass(string Value)
         {
+            return GetControlClass(Value, false);
+        }
 
+        private string GetControlClass(string Value, bool useIsoDateRule)
+        {
+            string dateRule = useIsoDateRule ? "isoDate" : "date";
 
             StringBuilder ControlClass = new StringBuilder();
 
@@ -167,7 +197,7 @@ namespace MvcDynamicForms.Fields
 
                 //   ControlClass.Append("customDate[date],future[" + GetRightDateFormat(Lower).ToString() + "],past[" + GetRightDateFormat(Upper).ToString() + "],");
                 //dateRange
-                ControlClass.Append("customDate[date],datePickerRange, " + GetRightDateFormat(Lower,Pattern).ToString() + "," + GetRightDateFormat(Upper,Pattern).ToString() + ",");
+                ControlClass.Append("customDate[" + dateRule + "],datePickerRange, " + GetRightDateFormat(Lower,Pattern).ToString() + "," + GetRightDateFormat(Upper,Pattern).ToString() + ",");
 
                 if (_IsRequired == true)
                 {
@@ -184,11 +214,11 @@ namespace MvcDynamicForms.Fields
             {
                 if (_IsRequired == true)
                 {
-                    ControlClass.Append("required,custom[date]] text-input datepicker({onClose:function(){setTimeout(" + _key + "_after,100);},changeMonth:true,changeYear:true});");
+                    ControlClass.Append("required,custom[" + dateRule + "]] text-input datepicker({onClose:function(){setTimeout(" + _key + "_after,100);},changeMonth:true,changeYear:true});");
                 }
                 else
                 {
-                    ControlClass.Append("custom[date]] text-input datepicker");
+                    ControlClass.Append("custom[" + dateRule + "]] text-input datepicker");
                 }
                 return ControlClass.ToString();
             }

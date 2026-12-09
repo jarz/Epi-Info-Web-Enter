@@ -2,12 +2,6 @@
     ViewBag.Title = "Epi Info™ Cloud Data Capture - Form";
 }
 
-<style>
-.ui-datebox-controls span.ui-btn-inner  {padding-bottom: 28px !important; }
-.ui-datebox-controls a span.ui-btn-inner  {padding-bottom: 10px !important; }
- .ui-datebox-controls div {width:70px !important; margin:0 0.2em !important;
-</style>
-
 <script type="text/javascript">
   var redirectTimeout = @FormsAuthentication.Timeout.TotalMilliseconds
   var redirectTimeoutHandle = setTimeout(function() { window.location.href = '@FormsAuthentication.LoginUrl'; }, redirectTimeout);
@@ -367,8 +361,8 @@
         ///////////Adding Red Border for none valid controls start ///////////////////
 
         $('.SelectNotValid').find('.ui-btn').css("border-color", "red");
-        $('.TimePickerNotValid').find('.ui-input-datebox').css("border-color", "red");
-        $('.DatePickerNotValid').find('.ui-input-datebox').css("border-color", "red");
+        $('.TimePickerNotValid').find('input[type="time"]').css("border-color", "red");
+        $('.DatePickerNotValid').find('input[type="date"]').css("border-color", "red");
 
         ///////////Adding Red Border for none valid controls end ///////////////////
 

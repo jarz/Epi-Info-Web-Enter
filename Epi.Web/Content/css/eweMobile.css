@@ -864,16 +864,6 @@ span.ui-icon-checkbox-on[style*="background-color: yellow;"]{background-color: #
 
 span.ui-icon-radio-on[style*="background-color: yellow;"]{background-color: #4288b9 !important;}
 
-div.ui-datebox-controls .ui-btn-up-e 
-{
-    border: 1px solid #1f3b53;
-    background: #5c53ac;
-    color: #fff !important;
-    text-shadow: none !important;
-}
-
-div.ui-datebox-controls .ui-body-e {border: 1px solid #1f3b53;}
-
 .draft
 {
     background-image:url('../images/draft.png'); 

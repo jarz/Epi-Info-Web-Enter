@@ -681,10 +681,10 @@ Rule_Hide.prototype.Execute = function ()
                     $(query).selectmenu('disable');
                     break;
                case "datepicker":
-                     $(query).datebox('disable');
+                     $(query).prop("disabled", true);
                       break;
                 case "timepicker":
-                    $(query).datebox('disable');
+                    $(query).prop("disabled", true);
                     break;
 
                 default:
@@ -790,10 +790,10 @@ query = '#mvcdynamicfield_' + pCheckCodeList[i];
                     $(query).selectmenu('enable');
                     break;
                case "datepicker":
-                     $(query).datebox('enable');
+                     $(query).prop("disabled", false);
                       break;
                 case "timepicker":
-                    $(query).datebox('enable');
+                    $(query).prop("disabled", false);
                     break;
 
                 default:

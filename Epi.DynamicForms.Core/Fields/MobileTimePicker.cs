@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Web.Mvc;
@@ -40,16 +41,17 @@ namespace MvcDynamicForms.Fields
             var txt = new TagBuilder("input");
             txt.Attributes.Add("name", inputName);
             txt.Attributes.Add("id", inputName);
-            //txt.Attributes.Add("type", "date");
-            txt.Attributes.Add("type", "text");
-
-            txt.Attributes.Add("data-role", "datebox");
-            txt.Attributes.Add("data-options", "{\"mode\": \"timebox\" , \"themeInput\":\"e\" , \"themeButton\" : \"e\", \"pickPageButtonTheme\": \"e\", \"pickPageInputTheme\":\"e\", \"pickPageFlipButtonTheme\":\"a\", \"pickPageTheme\":\"e\"}");
-            //txt.Attributes.Add("data-theme", "pickPageInputTheme");
-           
-            
-            
-            txt.Attributes.Add("value", Value);
+            var nativeTimeValue = GetNativeTimeValue(Value);
+            txt.Attributes.Add("type", nativeTimeValue == null ? "text" : "time");
+            if (nativeTimeValue != null)
+            {
+                txt.Attributes.Add("step", "1");
+            }
+            txt.Attributes.Add("value", nativeTimeValue ?? Value);
+            if (Required)
+            {
+                txt.Attributes.Add("required", "required");
+            }
            // string InputFieldStyle = GetInputFieldStyle(_InputFieldfontstyle.ToString(), _InputFieldfontSize, _InputFieldfontfamily.ToString());         
             ////////////Check code start//////////////////
             EnterRule FunctionObjectAfter = (EnterRule)_form.FormCheckCodeObj.GetCommand("level=field&event=after&identifier=" + _key);
@@ -197,6 +199,23 @@ namespace MvcDynamicForms.Fields
             return wrapper.ToString();
         }
 
+
+        private static string GetNativeTimeValue(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            DateTime time;
+            var formats = new[] { "H:mm", "HH:mm", "H:mm:ss", "HH:mm:ss", "h:mm tt", "hh:mm tt", "h:mm:ss tt", "hh:mm:ss tt" };
+            if (DateTime.TryParseExact(value.Trim(), formats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.NoCurrentDateDefault, out time))
+            {
+                return time.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            }
+
+            return null;
+        }
 
         public string GetControlClass(string Value)
         {

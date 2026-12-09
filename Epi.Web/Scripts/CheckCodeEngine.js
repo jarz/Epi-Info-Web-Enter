@@ -1236,10 +1236,10 @@ if (eval(document.getElementById("IsMobile"))){
                case "label":
                       break;
                case "datepicker":
-                     $(query).datebox('disable');
+                     $(query).prop("disabled", true);
                       break;
                 case "timepicker":
-                    $(query).datebox('disable');
+                    $(query).prop("disabled", true);
                     break;
                 case "relatebutton":
                     $(query).button('disable');
@@ -1381,10 +1381,10 @@ query = '#mvcdynamicfield_' + pCheckCodeList[i];
        //             $(query).selectmenu('enable');
        //             break;
                case "datepicker":
-                     $(query).datebox('enable');
+                     $(query).prop("disabled", false);
                       break;
                 case "timepicker":
-                    $(query).datebox('enable');
+                    $(query).prop("disabled", false);
                     break;
                case "groupbox":
                    
@@ -2466,10 +2466,10 @@ function CCE_ProcessEnableAllControls(List)
                                     $(query).selectmenu('enable');
                                     break;
                                case "datepicker":
-                                     $(query).datebox('enable');
+                                     $(query).prop("disabled", false);
                                       break;
                                 case "timepicker":
-                                    $(query).datebox('enable');
+                                    $(query).prop("disabled", false);
                                     break;
 
                                 default:

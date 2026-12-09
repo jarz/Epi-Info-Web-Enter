@@ -72,6 +72,82 @@ namespace Epi.Web.MVC.Test.Utility
             Assert.That(Input(form, "textbox1").GetType(), Is.EqualTo(typeof(MobileTextBox)));
             Assert.That(Input(form, "multiline").GetType(), Is.EqualTo(typeof(MobileTextArea)));
             Assert.That(Input(form, "numerictextbox").GetType(), Is.EqualTo(typeof(MobileNumericTextBox)));
+
+            var date = new MobileDatePicker
+            {
+                Key = "mobiledate",
+                Prompt = "Date",
+                fontstyle = string.Empty,
+                fontfamily = string.Empty,
+                Required = true,
+                IsRequired = true,
+                Value = "6/7/2024"
+            };
+            var time = new MobileTimePicker
+            {
+                Key = "mobiletime",
+                Prompt = "Time",
+                fontstyle = string.Empty,
+                fontfamily = string.Empty,
+                Required = true,
+                IsRequired = true,
+                Value = "09:12:34"
+            };
+            form.AddFields(date, time);
+
+            string html = form.RenderHtml();
+
+            Assert.That(html, Does.Contain("type=\"date\""));
+            Assert.That(html, Does.Contain("value=\"2024-06-07\""));
+            Assert.That(html, Does.Contain("custom[isoDate]"));
+            Assert.That(html, Does.Contain("type=\"time\""));
+            Assert.That(html, Does.Contain("step=\"1\""));
+            Assert.That(html, Does.Contain("value=\"09:12:34\""));
+            Assert.That(html, Does.Contain("required=\"required\""));
+            Assert.That(html, Does.Not.Contain("data-role=\"datebox\""));
+
+            date.Value = "2024-06-07";
+            Assert.That(date.Validate(), Is.True);
+            date.Value = "2024-02-29";
+            Assert.That(date.Validate(), Is.True);
+            Assert.That(time.Validate(), Is.True);
+
+            var systemDate = new MobileDatePicker
+            {
+                Key = "systemdate",
+                Prompt = "System date",
+                fontstyle = string.Empty,
+                fontfamily = string.Empty,
+                Value = "SYSTEMDATE"
+            };
+            form.AddFields(systemDate);
+            Assert.That(systemDate.RenderHtml(), Does.Contain("value=\"" + DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "\""));
+
+            var invalidDate = new MobileDatePicker
+            {
+                Key = "invaliddate",
+                Prompt = "Invalid date",
+                fontstyle = string.Empty,
+                fontfamily = string.Empty,
+                Value = "not-a-date"
+            };
+            form.AddFields(invalidDate);
+            string invalidDateHtml = invalidDate.RenderHtml();
+            Assert.That(invalidDateHtml, Does.Contain("type=\"text\""));
+            Assert.That(invalidDateHtml, Does.Contain("value=\"not-a-date\""));
+
+            var invalidTime = new MobileTimePicker
+            {
+                Key = "invalidtime",
+                Prompt = "Invalid time",
+                fontstyle = string.Empty,
+                fontfamily = string.Empty,
+                Value = "not-a-time"
+            };
+            form.AddFields(invalidTime);
+            string invalidTimeHtml = invalidTime.RenderHtml();
+            Assert.That(invalidTimeHtml, Does.Contain("type=\"text\""));
+            Assert.That(invalidTimeHtml, Does.Contain("value=\"not-a-time\""));
         }
 
         [Test]
