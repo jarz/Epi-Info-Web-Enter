@@ -56,6 +56,7 @@ dlldata.c
 project.lock.json
 project.fragment.lock.json
 artifacts/
+scratch/
 
 *_i.c
 *_p.c

@@ -13,7 +13,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
-      - name: Check out the product revision
+      - name: Check out the Web Enter revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: Epi-Info-Web-Enter
@@ -27,14 +27,6 @@ jobs:
           if ($LASTEXITCODE) { throw 'Could not enumerate tracked files.' }
           $payloads = @($files | Where-Object { $_ -match '(^|/)(packages|node_modules|bin|obj)/|(^|/)\.nuget/NuGet\.(exe|targets)$' })
           if ($payloads.Count) { throw "Restore and generated build payloads must not be committed: $($payloads -join ', ')" }
-      - name: Check out shared tooling
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: jarz/Epi-Info-Workspace
-          ref: 1d4d114585129f527c0ac1c135cadc48b5a2cd83
-          path: Epi-Info-Workspace
-          persist-credentials: false
-          clean: false
       - name: Check out the database schema
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,5 +59,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Frontend asset tests failed.' }
       - name: Build and run synthetic validation
         shell: powershell
-        working-directory: Epi-Info-Workspace
-        run: .\eng\Invoke-WebCiValidation.ps1 -Product WebEnter
+        working-directory: Epi-Info-Web-Enter
+        run: .\eng\Invoke-WebEnterCiValidation.ps1

@@ -28,8 +28,8 @@ Generated `bin` and `obj` files are not tracked. The MVC host restores Unity
 existing checked-in plugin and parser binaries in `Epi.Web.CheckCodeEngine`.
 The WCF host explicitly restores EF 6.5.2 so its published site includes the
 configured SQL Server provider.
-In the multi-repository Epi Info workspace, see [the workspace build instructions](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md) for the verified Windows MSBuild command and private .NET Framework 4.5.1 reference assemblies. DynamicForms and the web application now use their check-code/Common source projects rather than configuration-specific or stale application DLLs. Compilation alone does not validate hosting or database/service connectivity.
-The fork's [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests and manual dispatch using pinned workspace, database and Survey API revisions. It exercises the unit baseline and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.
+The [CI build instructions](docs/CI.md) document the verified Windows build, private .NET Framework reference assemblies, and local synthetic validation commands. DynamicForms and the web application use their check-code/Common source projects rather than configuration-specific or stale application DLLs. Compilation alone does not validate hosting or database/service connectivity.
+The [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests, and manual dispatch using tooling maintained in this repository and pinned Database and Survey API revisions as cross-repository inputs. It exercises the unit baseline, published Report/desktop/mobile browser smokes, and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.
 The database for the project can be found in Epi Info Web Database repository:
 https://github.com/Epi-Info/Epi-Info-Database-Web
 
@@ -83,7 +83,7 @@ Keep SAMS disabled until the deployment has verified its client credentials, HTT
 
 Forms and Windows sign-in use classic `System.Web`, and SAMS uses the custom MVC callback and the IdentityModel JWT validator. The website uses ASP.NET MVC 5.3.0 with Razor and WebPages 3.3.0; Web API/CORS remains at 5.2.9. Publish to a **clean** destination rather than overlaying files: do not leave the MVC 4 display-mode shim, old view assemblies or ASP.NET Core RC1 authentication binaries in `bin`. Apply deployment-specific settings to the matching root and Views configuration templates; do not copy old assembly redirects over them.
 
-The [workspace build guide](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md) documents the Release website build, synthetic sign-in tests, and hosted WCF/MVC probes. The hosted probe renders the real login Razor view and checks Forms sign-in against an isolated synthetic database. The tests do not validate production credentials, live Active Directory or SAMS, SMTP, or a deployment.
+The [CI build guide](docs/CI.md) documents the Release website build, synthetic sign-in tests, and hosted WCF/MVC probes. The hosted probe renders the real login Razor view and checks Forms sign-in against an isolated synthetic database. The tests do not validate production credentials, live Active Directory or SAMS, SMTP, or a deployment.
 
 ## Contributing
 If you'd like to contribute, please fork the repository and use a feature
