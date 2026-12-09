@@ -416,6 +416,11 @@
     <Content Include="Scripts\jquery-report-3.8.0.min.js" />
     <Content Include="Scripts\jquery-migrate-report-3.6.0.min.js" />
     <Content Include="Scripts\jquery-ui-report-1.13.3.min.js" />
+    <Content Include="Scripts\jquery.idletimeout-desktop.js" />
+    <Content Include="Scripts\jquery.idletimer-desktop.js" />
+    <Content Include="Scripts\jquery.maskedinput-desktop-1.3.js" />
+    <Content Include="Scripts\jquery-ui-timepicker-addon-desktop.js" />
+    <Content Include="Scripts\jquery.validationEngine-desktop-2.2.4.js" />
     <Content Include="Scripts\jqm-datebox.core.js" />
     <Content Include="Scripts\jqm-datebox.mode.flipbox.js" />
     <Content Include="Scripts\jqm-docs.js" />
