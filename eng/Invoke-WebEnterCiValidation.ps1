@@ -95,6 +95,7 @@ finally { Pop-Location }
 & (Join-Path $eng 'Invoke-WebEnterTestBaseline.ps1') -Root $root `
     -WebEnterDirectory $webEnter -ArtifactsDirectory $artifacts
 $publishedWebEnter = & (Join-Path $eng 'Test-WebEnterViewPackage.ps1') -WebEnterDirectory $webEnter -IncludeWcf
+& (Join-Path $eng 'tests\Test-WebEnterConfigTemplate.ps1') -WebEnterDirectory $webEnter
 $publishedWebEnterWcf = Join-Path (Split-Path $publishedWebEnter -Parent) 'Epi.Web.WCF.SurveyHost'
 foreach ($smoke in @('web-enter-report-smoke.js', 'web-enter-desktop-smoke.js', 'web-enter-mobile-smoke.js')) {
     & $node.Source (Join-Path $browserTests $smoke) $publishedWebEnter
