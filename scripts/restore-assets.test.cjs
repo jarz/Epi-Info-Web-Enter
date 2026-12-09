@@ -117,3 +117,47 @@ test('Report layout uses locked local assets copied from npm packages', () => {
     assert.match(layout, /~\/Content\/css\/jquery-ui-report\/jquery-ui\.min\.css/);
     assert.doesNotMatch(layout, /https:\/\/code\.jquery\.com/, 'Report layout must not depend on the jQuery CDN');
 });
+
+test('Mobile layout uses the locked local stack without jQuery Mobile', () => {
+    const project = fs.readFileSync(path.join(root, 'Epi.Web/Epi.Web.csproj'), 'utf8');
+    const layout = fs.readFileSync(path.join(root, 'Epi.Web/Views/Shared/_Layout.Mobile.cshtml'), 'utf8')
+        .replace(/@\*[\s\S]*?\*@/g, '')
+        .replace(/<!--[\s\S]*?-->/g, '');
+    const scriptPaths = [
+        'Scripts/jquery-report-3.8.0.min.js',
+        'Scripts/jquery-migrate-report-3.6.0.min.js',
+        'Scripts/jquery-ui-report-1.13.3.min.js',
+        'Scripts/jquery.validationEngine-desktop-2.2.4.js',
+        'Scripts/jquery.maskedinput-desktop-1.3.js'
+    ];
+    const scriptPositions = scriptPaths.map(asset => layout.indexOf(`~/${asset}`));
+
+    assert.ok(scriptPositions.every(position => position >= 0), 'Mobile layout must reference its local jQuery assets');
+    assert.deepEqual(scriptPositions, [...scriptPositions].sort((a, b) => a - b), 'Mobile assets must load after their dependencies');
+    assert.match(layout, /~\/Content\/css\/mobile-native\.css/);
+    assert.match(layout, /~\/Content\/css\/jquery-ui-report\/jquery-ui\.min\.css/);
+    assert.doesNotMatch(layout, /jquery\.mobile-(?:1\.|datebox)|jquery\.mobile\.(?:datebox|simpledialog|structure|theme)|mobileinit|jquery-1\.7\.1\.js/i);
+
+    const nativeCss = 'Content\\css\\mobile-native.css';
+    assert.ok(project.includes(`Content Include="${nativeCss}"`), 'Native mobile styles must ship with the web project');
+    for (const asset of [
+        'Content/jquery.mobile-1.1.1.css',
+        'Content/jquery.mobile.structure-1.1.1.css',
+        'Content/jquery.mobile.theme-1.1.1.css',
+        'Scripts/jquery.mobile-1.1.1.js',
+        'Scripts/jquery.mobile-1.1.1.min.js'
+    ]) {
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web', asset)), false, `${asset} must be removed`);
+        assert.doesNotMatch(project, new RegExp(asset.replaceAll('.', '\\.').replaceAll('/', '\\\\')));
+    }
+});
+
+test('Organization admin view uses the local jQuery UI stylesheet from its layout', () => {
+    const layout = fs.readFileSync(path.join(root, 'Epi.Web/Views/Shared/_Layout.cshtml'), 'utf8');
+    const orgInfo = fs.readFileSync(path.join(root, 'Epi.Web/Views/AdminOrganization/OrgInfo.cshtml'), 'utf8')
+        .replace(/@\*[\s\S]*?\*@/g, '')
+        .replace(/<!--[\s\S]*?-->/g, '');
+
+    assert.match(layout, /~\/Content\/css\/jquery-ui-report\/jquery-ui\.min\.css/);
+    assert.doesNotMatch(orgInfo, /code\.jquery\.com/i);
+});

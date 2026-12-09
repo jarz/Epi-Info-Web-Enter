@@ -270,22 +270,8 @@ function CCE_ProcessUnHideCommand(pCheckCodeList)
                                    }
                                    else
                                    {   
-                                      if (cce_Symbol.Type == "checkbox"){
-                                       
-                                        query = '#mvcdynamicfield_'  + pCheckCodeList[i] + "_fieldWrapper";
-                                        $(query).css("display","block");
-                                         $(query).find('.ui-checkbox').addClass('u');
-                                          $(query).find('.ui-checkbox').removeClass('u');
-                                           
-                                        $(query).find('.ui-checkbox').removeClass('ui-disabled');
-
-                                       $("input[type='checkbox']").checkboxradio("refresh");
-                                        }
-                                        else
-                                        {
-                                         query = '#mvcdynamicfield_'  + pCheckCodeList[i] + "_fieldWrapper";
-                                        $(query).css("display","block"); 
-                                        }
+                                      query = '#mvcdynamicfield_'  + pCheckCodeList[i] + "_fieldWrapper";
+                                      $(query).css("display","block");
                                     }
                                } 
 
@@ -667,8 +653,6 @@ CCE_Context.prototype.setValue = function (pName, pValue) {
                             if (!IsHidden)
                              {
                                 $(Jquery).val('1').attr("selected", "Yes");
-                               // $(Jquery).selectmenu();
-                                $(Jquery).selectmenu('refresh', true);
                                 cce_Symbol.Value = true;
                             }
                         }
@@ -685,8 +669,6 @@ CCE_Context.prototype.setValue = function (pName, pValue) {
                             if (!IsHidden) 
                             {
                                 $(Jquery).val('0').attr("selected", "No");
-                              //  $(Jquery).selectmenu();
-                                $(Jquery).selectmenu('refresh', true);
                                 cce_Symbol.Value = false;
                             }
                         }
@@ -704,8 +686,6 @@ CCE_Context.prototype.setValue = function (pName, pValue) {
                             if (!IsHidden)
                              {
                                 $(Jquery).val(null).attr("selected", null);
-                               // $(Jquery).selectmenu();
-                                $(Jquery).selectmenu('refresh', null);
                                 cce_Symbol.Value = null;
                             }
                         }
@@ -724,7 +704,7 @@ CCE_Context.prototype.setValue = function (pName, pValue) {
                     if (pValue) {
                         if (eval(document.getElementById("IsMobile"))) {
                             if (!IsHidden) {
-                                $(Jquery).prop('checked', true).checkboxradio('refresh');
+                                $(Jquery).prop('checked', true);
                             }
                             cce_Symbol.Value = true;
                         }
@@ -736,7 +716,7 @@ CCE_Context.prototype.setValue = function (pName, pValue) {
                     else {
                         if (eval(document.getElementById("IsMobile"))) {
                             if (!IsHidden) {
-                                $(Jquery).prop('checked', false).checkboxradio('refresh');
+                                $(Jquery).prop('checked', false);
                             }
                             cce_Symbol.Value = false;
                         }
@@ -758,8 +738,7 @@ CCE_Context.prototype.setValue = function (pName, pValue) {
                         var selector = "#" + FieldName + pValue + "";
 
 
-                        $(selector).prop("checked", true).checkboxradio("refresh");
-                        $("input[type='radio']").checkboxradio("refresh");
+                        $(selector).prop("checked", true);
                       
                     } else {
                         var RadiofieldName = "." + FieldName;
@@ -779,8 +758,6 @@ CCE_Context.prototype.setValue = function (pName, pValue) {
                     if (eval(document.getElementById("IsMobile"))) {
                         if (!IsHidden) {
                             $(Jquery).val(pValue).attr("selected", true);
-                           // $(Jquery).selectmenu();
-                           $(Jquery).selectmenu('refresh', true);
                             cce_Symbol.Value = pValue;
                         } else {
                             cce_Symbol.Value = pValue;
@@ -1210,12 +1187,11 @@ if (eval(document.getElementById("IsMobile"))){
             {
                 case "radiobutton":
                     Query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
-                    $(Query).find('.ui-radio').addClass('ui-disabled'); 
+                    $(Query).find('input[type="radio"]').prop('disabled', true);
                     break;
                 case "checkbox":
-                       
                     var checkboxcontrolId = '#mvcdynamicfield_' + pCheckCodeList[i] ;
-                     $(checkboxcontrolId).attr("disabled", true);
+                     $(checkboxcontrolId).prop("disabled", true);
                      $(Labelquery).css("color", "LightGray")
                      break;
                case "yesno":
@@ -1223,7 +1199,7 @@ if (eval(document.getElementById("IsMobile"))){
                case "commentlegal":
                   //  $(query).selectmenu();
                    // $(query).selectmenu('disable');
-                   $(query).attr("disabled", "disabled");
+                   $(query).prop("disabled", true);
                     break;
               // case "yesno":
               //    //  $(query).selectmenu();
@@ -1242,13 +1218,13 @@ if (eval(document.getElementById("IsMobile"))){
                     $(query).prop("disabled", true);
                     break;
                 case "relatebutton":
-                    $(query).button('disable');
+                    $(query).prop("disabled", true);
                     break;
                 //case "groupbox":
                   // break;
 
                 default:
-                    $(query).textinput('disable');
+                    $(query).prop("disabled", true);
                     break;
 
             }
@@ -1356,11 +1332,10 @@ query = '#mvcdynamicfield_' + pCheckCodeList[i];
             {
                 case "radiobutton":
                     Query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
-                    $(Query).find('.ui-radio').removeClass('ui-disabled'); 
+                    $(Query).find('input[type="radio"]').prop('disabled', false);
                     break;
                 case "checkbox":
-                        
-                    $(query).checkboxradio('enable');
+                    $(query).prop('disabled', false);
                       $(Labelquery).css("color","Black")
                        
 
@@ -1370,7 +1345,7 @@ query = '#mvcdynamicfield_' + pCheckCodeList[i];
                 case "commentlegal":
                    // $(query).selectmenu();
                     //$(query).selectmenu('enable');
-                    $(query).attr('disabled', false);
+                    $(query).prop('disabled', false);
                     break;
        //case "yesno":
        //            // $(query).selectmenu();
@@ -1390,12 +1365,12 @@ query = '#mvcdynamicfield_' + pCheckCodeList[i];
                    
                    break;
                case "relatebutton":
-                   $(query).button('enable');
+                   $(query).prop('disabled', false);
                    break;
               case "label":
                     break;
                 default:
-                    $(query).textinput('enable');
+                    $(query).prop('disabled', false);
                     break;
 
             }
@@ -1591,49 +1566,14 @@ function CCE_RemoveFromFieldsList(FieldName,ListName) {
                             switch (cce_Symbol.Type) 
                             {
                                 case "checkbox":
-		                            if (eval(document.getElementById("IsMobile")))
-                                    {        
-                                          var checkboxfield = controlId + "_fieldWrapper";
-                                          // var IsDisabled = $(checkboxfield).find('ui-disabled');
-                                      var IsDisabled = $(checkboxfield).hasClass('ui-disabled');
-                                           if (! IsDisabled)
-                                           { 
-                                                 if  (!IsHidden)
-                                                  {
-                                                  $(controlId).attr('checked', false).checkboxradio("refresh");
-                                                  }
-                                           }
-                                           else
-                                           {
-                                                 if  (!IsHidden)
-                                                 {
-                                                 $(controlId).attr('checked', false).checkboxradio("refresh");//1
-                                                 $(checkboxfield).find('.ui-checkbox').removeClass('ui-disabled');//2
-                                                 $(checkboxfield).find('.ui-checkbox').addClass('ui-disabled');//3 Keep them in this order
-                                                 }
-                                           }
-
-                                             //     $('.ui-checkbox').removeClass('ui-disabled');
-			                          }
-                                      else
-                                      {
-                                                   $(controlId).attr('checked', false);
-			                          }
+                                    $(controlId).prop('checked', false);
                                     //  $(controlId).val('');
                                     break;
                                  case "radiobutton":
                                   if (eval(document.getElementById("IsMobile")))
                                     {
                                       var Radiofield = controlId + "_fieldWrapper";
-                                      var label  =".label" + FieldName ;
-
-                                      $(Radiofield).find(label).removeClass('ui-radio-on'); //1
-                                      $(Radiofield).find(label).addClass('ui-radio-off'); //2
-
-                                    $(Radiofield).find('.ui-icon-radio-on').addClass('RadioTemp'); //1
-                                    $(Radiofield).find('.ui-icon-radio-on').removeClass('ui-icon-radio-on'); //2
-                                    $(Radiofield).find('.RadioTemp').addClass('ui-icon-radio-off'); //3
-                                    $(Radiofield).find('.ui-icon-radio-off').removeClass('RadioTemp'); //4 keep them in this order
+                                      $(Radiofield).find('input[type="radio"]').prop('checked', false);
                                     }
                                     else
                                     {
@@ -1643,53 +1583,20 @@ function CCE_RemoveFromFieldsList(FieldName,ListName) {
                                             {
                                                 if ($(this).is(':checked'))
                                                 {
-                                                    $(this).attr('checked', false);
+                                                    $(this).prop('checked', false);
                                                 }
                                             });
                                             $(controlId).val('');
                                     }
                                     break;
                                   case "legalvalues":
-                                   if (eval(document.getElementById("IsMobile")))
-                                         {  
-                                           $(controlId).val('');
-                                           if  (!IsHidden)
-                                           {
-                                               $(controlId).selectmenu();
-                                                 $(controlId).selectmenu('refresh');
-                                                 }
-                                         }
-                                         else
-                                         {$(controlId).val('');}
+                                    $(controlId).val('');
                                         break;
                                   case "yesno":
-                                     if (eval(document.getElementById("IsMobile")))
-                                         {  
-                                         
-                                          $(controlId).val('');
-                                          if  (!IsHidden)
-                                          {
-                                              $(controlId).selectmenu();
-                                                 $(controlId).selectmenu('refresh');
-                                                 }
-
-                                         
-                                         }
-                                         else
-                                         {$(controlId).val('');}
+                                    $(controlId).val('');
                                         break;
                                   case "commentlegal":
-                                    if (eval(document.getElementById("IsMobile")))
-                                         {  
-                                           $(controlId).val('');
-                                         if  (!IsHidden)
-                                         {
-                                             $(controlId).selectmenu();
-                                                 $(controlId).selectmenu('refresh');
-                                                 }
-                                         }
-                                         else
-                                         {$(controlId).val('');}
+                                    $(controlId).val('');
                                         break;
                                      case "groupbox":
                                      break;
@@ -2417,24 +2324,20 @@ function CCE_ProcessEnableAllControls(List)
                    {
                                 case "radiobutton":
                                     Query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
-                                    $(Query).find('.ui-radio').removeClass('ui-disabled'); 
+                                    $(Query).find('input[type="radio"]').prop('disabled', false);
                                     break;
                                 case "checkbox":
-                        
-                                    $(query).checkboxradio('enable');
+                                    $(query).prop('disabled', false);
                                       $(Labelquery).css("color","Black")
                                     break;
                        case "legalvalues":
-                                    $(query).selectmenu();
-                                    $(query).selectmenu('enable');
+                                    $(query).prop('disabled', false);
                                     break;
                        case "yesno":
-                                    $(query).selectmenu();
-                                    $(query).selectmenu('enable');
+                                    $(query).prop('disabled', false);
                                     break;
                        case "commentlegal":
-                                    $(query).selectmenu();
-                                    $(query).selectmenu('enable');
+                                    $(query).prop('disabled', false);
                                     break;
                                case "datepicker":
                                      $(query).prop("disabled", false);
@@ -2444,7 +2347,7 @@ function CCE_ProcessEnableAllControls(List)
                                     break;
 
                                 default:
-                                    $(query).textinput('enable');
+                                    $(query).prop('disabled', false);
                                     break;
 
                     }

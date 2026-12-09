@@ -273,18 +273,12 @@
           "Microsoft.IdentityModel.Logging": "[5.7.0, )",
           "Microsoft.IdentityModel.Tokens": "[5.7.0, )",
           "Microsoft.Web.Infrastructure": "[1.0.0, )",
-          "Microsoft.jQuery.Unobtrusive.Ajax": "[2.0.20505, )",
-          "Microsoft.jQuery.Unobtrusive.Validation": "[2.0.20505, )",
           "Modernizr": "[2.0.6, )",
           "Newtonsoft.Json": "[13.0.4, )",
           "System.IdentityModel.Tokens.Jwt": "[5.7.0, )",
           "Unity": "[2.1.505, )",
           "Unity.Mvc3": "[1.1.0, )",
           "WebGrease": "[1.0.0, )",
-          "jQuery": "[1.6.4, )",
-          "jQuery.UI.Combined": "[1.8.11, )",
-          "jQuery.Validation": "[1.8.1, )",
-          "jQuery.vsdoc": "[1.6.0, )",
           "knockoutjs": "[2.0.0, )"
         }
       },
@@ -323,39 +317,6 @@
         "requested": "[6.5.2, )",
         "resolved": "6.5.2",
         "contentHash": "8iOcnaKcgkWh35s8EhknnENNwwqvrBJ7jeNbQITbGo1mIeIOhGPfVdNOXZ3Y496T6e6wfXvz0WeXlgMdcgVYSA=="
-      },
-      "jQuery": {
-        "type": "CentralTransitive",
-        "requested": "[1.6.4, )",
-        "resolved": "1.6.4",
-        "contentHash": "8RzoZQFeFYL/cINRXksLWyl8D5TKctZ/2G8hrlOLLM5OgFNI9h3t3l5tB+BBbsBUxaPUageVe0p9ruU5jrFeow=="
-      },
-      "jQuery.UI.Combined": {
-        "type": "CentralTransitive",
-        "requested": "[1.8.11, )",
-        "resolved": "1.8.11",
-        "contentHash": "48sMGt6ya5UbW5S5J/vrUabl8MqDgi3yIQX7zFWlPQQTRoBWluHWs18ze4Tmwy6Am3uab6P8zt420U+0XJ9AbA==",
-        "dependencies": {
-          "jQuery": "1.4.4"
-        }
-      },
-      "jQuery.Validation": {
-        "type": "CentralTransitive",
-        "requested": "[1.8.1, )",
-        "resolved": "1.8.1",
-        "contentHash": "zn1NCKe+a/zx5ylKyhQZWhI49QDgszv4AAKUm03UwW2NT6G/AxXOAkXpWEX0LwpfRuhVvVovB2HathVqvE328A==",
-        "dependencies": {
-          "jQuery": "1.3.2"
-        }
-      },
-      "jQuery.vsdoc": {
-        "type": "CentralTransitive",
-        "requested": "[1.6.0, )",
-        "resolved": "1.6.0",
-        "contentHash": "EKBaFKv/dZDsl/6prnXwN+uYk74/ut0URqYb7DD0HtA3mtcqDBImyDzRFHl8BydNIhZ6u1Uc+lM0GXaRh3dW3Q==",
-        "dependencies": {
-          "jQuery": "(, )"
-        }
       },
       "knockoutjs": {
         "type": "CentralTransitive",
@@ -454,24 +415,6 @@
         "dependencies": {
           "Microsoft.IdentityModel.Logging": "5.7.0",
           "Newtonsoft.Json": "13.0.1"
-        }
-      },
-      "Microsoft.jQuery.Unobtrusive.Ajax": {
-        "type": "CentralTransitive",
-        "requested": "[2.0.20505, )",
-        "resolved": "2.0.20505",
-        "contentHash": "nVAzsOZRl7UtHcgIpG3A1F8lChK4AXnKAG9C8TzTlNPuIcQNDkGBV0Y51U2+MYKuC8tSHx7ts02R8n+5T0zoTA==",
-        "dependencies": {
-          "jQuery": "[1.4.4, 2.0.0)"
-        }
-      },
-      "Microsoft.jQuery.Unobtrusive.Validation": {
-        "type": "CentralTransitive",
-        "requested": "[2.0.20505, )",
-        "resolved": "2.0.20505",
-        "contentHash": "NYoxu6axbNMc2cYwcScFeA1M6qIyZbS6P0tFnF8JRN5us2tmsPB4qsD6So0XA8CyAI/g/TWvAZSedR/VhTWR9Q==",
-        "dependencies": {
-          "jQuery.Validation": "[1.8.0, 2.0.0)"
         }
       },
       "Modernizr": {

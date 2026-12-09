@@ -18,10 +18,6 @@
     <PackageVersion Include="System.Threading.Tasks.Extensions" Version="4.6.3" />
     <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
     <PackageVersion Include="Unity" Version="4.0.1" />
-    <PackageVersion Include="jQuery" Version="1.6.4" />
-    <PackageVersion Include="jQuery.UI.Combined" Version="1.8.11" />
-    <PackageVersion Include="jQuery.Validation" Version="1.8.1" />
-    <PackageVersion Include="jQuery.vsdoc" Version="1.6" />
     <PackageVersion Include="knockoutjs" Version="2.0.0" />
     <PackageVersion Include="Microsoft.AspNet.Cors" Version="5.2.9" />
     <PackageVersion Include="Microsoft.AspNet.Providers" Version="1.1" />
@@ -34,8 +30,6 @@
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="5.7.0" />
     <PackageVersion Include="Microsoft.IdentityModel.Logging" Version="5.7.0" />
     <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="5.7.0" />
-    <PackageVersion Include="Microsoft.jQuery.Unobtrusive.Ajax" Version="2.0.20505.0" />
-    <PackageVersion Include="Microsoft.jQuery.Unobtrusive.Validation" Version="2.0.20505.0" />
     <PackageVersion Include="Modernizr" Version="2.0.6" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="5.7.0" />
     <PackageVersion Include="Unity.Mvc3" Version="1.1" />
