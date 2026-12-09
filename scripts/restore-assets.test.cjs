@@ -174,13 +174,24 @@ test('Unreferenced legacy jQuery layout, bundles, and assets are removed', () =>
         'Scripts/jquery.ui.dialog.js',
         'Scripts/jquery.validate.js',
         'Scripts/jquery.validate.unobtrusive.min.js',
-        'Scripts/jquery.validationEngine.js',
         'Content/themes/base/jquery.ui.core.css',
         'Content/css/ui-lightness/jquery-ui-1.8.16.custom.css'
     ];
 
     assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Views/Shared/_LayoutPage2.cshtml')), false);
     assert.doesNotMatch(bundles, /~\/bundles\/jquery(?:ui|val)?"|Content\/themes\/base/);
+
+    for (const compatibilitySource of [
+        'Scripts/jquery.validationEngine.js',
+        'Scripts/jquery.maskedinput-1.3.js',
+        'Scripts/jquery-ui-timepicker-addon.js',
+        'Scripts/jquery.idletimeout.js',
+        'Scripts/jquery.idletimer.js'
+    ]) {
+        const projectPath = compatibilitySource.replaceAll('/', '\\');
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web', compatibilitySource)), true);
+        assert.ok(!project.includes(`Content Include="${projectPath}"`), `${projectPath} is a build-only source and must not ship`);
+    }
 
     for (const asset of retiredProjectAssets) {
         const projectPath = asset.replaceAll('/', '\\');
