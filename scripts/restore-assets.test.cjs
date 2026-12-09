@@ -6,8 +6,10 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
-const packages = ['jquery', 'jquery-migrate', 'jquery-ui-dist'];
+const packages = ['bootstrap', 'jquery', 'jquery-migrate', 'jquery-ui-dist'];
 const assets = [
+    ['bootstrap', 'dist/css/bootstrap.min.css', 'Epi.Web/Content/css/bootstrap-report-5.3.9.min.css'],
+    ['bootstrap', 'LICENSE', 'Epi.Web/Content/css/bootstrap-report-LICENSE.txt'],
     ['jquery', 'dist/jquery.min.js', 'Epi.Web/Scripts/jquery-report-3.8.0.min.js'],
     ['jquery', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-report-LICENSE.txt'],
     ['jquery-migrate', 'dist/jquery-migrate.min.js', 'Epi.Web/Scripts/jquery-migrate-report-3.6.0.min.js'],
@@ -90,7 +92,7 @@ test('Report layout uses locked local assets copied from npm packages', () => {
 
     assert.deepEqual(
         Object.fromEntries(packages.map(packageName => [packageName, manifest.dependencies[packageName]])),
-        { jquery: '3.8.0', 'jquery-migrate': '3.6.0', 'jquery-ui-dist': '1.13.3' }
+        { bootstrap: '5.3.9', jquery: '3.8.0', 'jquery-migrate': '3.6.0', 'jquery-ui-dist': '1.13.3' }
     );
 
     for (const packageName of packages) {
@@ -115,6 +117,11 @@ test('Report layout uses locked local assets copied from npm packages', () => {
     assert.ok(scriptPositions.every(position => position >= 0), 'Report layout must reference all local jQuery assets');
     assert.deepEqual(scriptPositions, [...scriptPositions].sort((a, b) => a - b), 'jQuery, Migrate, and jQuery UI must load in dependency order');
     assert.match(layout, /~\/Content\/css\/jquery-ui-report\/jquery-ui\.min\.css/);
+    assert.match(layout, /~\/Content\/css\/bootstrap-report-5\.3\.9\.min\.css/);
+    assert.doesNotMatch(layout, /bootstrapV4\.min\.js/);
+    assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
+    assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Content/css/bootstrap.min.css')), false);
+    assert.ok(!project.includes('Content Include="Content\\css\\bootstrap.min.css"'));
     assert.doesNotMatch(layout, /https:\/\/code\.jquery\.com/, 'Report layout must not depend on the jQuery CDN');
 });
 
@@ -160,6 +167,32 @@ test('Organization admin view uses the local jQuery UI stylesheet from its layou
 
     assert.match(layout, /~\/Content\/css\/jquery-ui-report\/jquery-ui\.min\.css/);
     assert.doesNotMatch(orgInfo, /code\.jquery\.com/i);
+});
+
+test('Shipped views and scripts avoid jQuery APIs that Migrate 3 does not restore', () => {
+    const project = fs.readFileSync(path.join(root, 'Epi.Web/Epi.Web.csproj'), 'utf8');
+    const shipped = [...project.matchAll(/<Content Include="([^"]+\.(?:cshtml|js))"/g)]
+        .map(match => match[1].replaceAll('\\', '/'))
+        .filter(file => !file.endsWith('.min.js'));
+    const removedApis = /\.(?:live|die)\(|\$\.browser\.|jQuery\.browser\.|\$\.(?:sub|curCSS|clean)\(|\$\.(?:boxModel|attrFn)\b/;
+    const offenders = [];
+
+    assert.ok(shipped.some(file => file === 'Views/Survey/Index.cshtml'), 'Scan must include shipped survey views');
+    for (const file of shipped) {
+        const keepLines = comment => comment.replace(/[^\n]/g, '');
+        const source = fs.readFileSync(path.join(root, 'Epi.Web', file), 'utf8')
+            .replace(/@\*[\s\S]*?\*@/g, keepLines)
+            .replace(/<!--[\s\S]*?-->/g, keepLines)
+            .replace(/\/\*[\s\S]*?\*\//g, keepLines)
+            .replaceAll('$.browser && $.browser.msie', 'false');
+        source.split(/\r?\n/).forEach((line, index) => {
+            if (removedApis.test(line.replace(/(^|[^:])\/\/.*$/, '$1'))) {
+                offenders.push(`${file}:${index + 1}: ${line.trim()}`);
+            }
+        });
+    }
+
+    assert.deepEqual(offenders, [], 'jQuery 3.8 with Migrate 3.6 throws for these removed APIs');
 });
 
 test('Unreferenced legacy jQuery layout, bundles, and assets are removed', () => {

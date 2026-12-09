@@ -145,7 +145,7 @@ namespace Epi.Web.EF
             List<Guid> Shared = new List<Guid>();
             IQueryable<SurveyMetaData> AllForms1 = Context.SurveyMetaDatas.Where(x => x.ParentId == null
         && x.Organizations.Any(r => r.OrganizationId == CurrentOrgId)
-       ).Distinct();
+       );
 
             foreach (var form in AllForms1)
             {
@@ -175,7 +175,7 @@ namespace Epi.Web.EF
             
             IQueryable<SurveyMetaData> AllForms = Context.SurveyMetaDatas.Where(x => x.ParentId == null 
           && x.Users.Any(r => r.UserID == CurrentUser.UserID)
-         ).Distinct();
+         );
             string temp = AllForms.Count().ToString();
             foreach (var form in AllForms)
             {
@@ -344,9 +344,9 @@ namespace Epi.Web.EF
                                    FormInfoBO.IsDraftMode = item.IsDraftMode;
                                    FormInfoBO.UserId = item.OwnerId;
 
-                                   if (FormInfoBO.IsShareable != null)
+                                   if (item.IsShareable.HasValue)
                                    {
-                                       FormInfoBO.IsShareable = (bool)item.IsShareable;
+                                       FormInfoBO.IsShareable = item.IsShareable.Value;
                                    }
 
 

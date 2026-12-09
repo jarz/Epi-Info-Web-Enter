@@ -85,6 +85,8 @@ async function main() {
         await page.locator('.ui-dialog-titlebar-close').click();
         await page.locator('#masked').focus();
         assert.equal(await page.locator('#masked').evaluate(element => document.activeElement === element), true);
+        // The mask positions its caret in a zero-delay timeout after focus; type only after that runs.
+        await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 20)));
         await page.keyboard.type('1234');
         assert.equal(await page.locator('#masked').inputValue(), '12/34');
 

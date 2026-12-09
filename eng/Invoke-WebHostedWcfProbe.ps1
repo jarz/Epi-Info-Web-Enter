@@ -35,6 +35,7 @@ $mvcProbeSource = Join-Path $PSScriptRoot 'probes\WebMvcWcfProbe.cs'
 $browserProbe = Join-Path $workspace 'eng\browser-tests\web-survey-answer-entry.js'
 $desktopBrowserProbe = Join-Path $workspace 'eng\browser-tests\web-survey-desktop-hosted.js'
 $managerBrowserProbe = Join-Path $workspace 'eng\browser-tests\web-survey-manager-report-export.js'
+$enterBrowserProbe = Join-Path $workspace 'eng\browser-tests\web-enter-hosted.js'
 $iis = 'C:\Program Files\IIS Express\iisexpress.exe'
 $hostTemplate = 'C:\Program Files\IIS Express\config\templates\PersonalWebServer\applicationhost.config'
 $localDb = Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue
@@ -60,6 +61,18 @@ if ($Product -eq 'WebSurvey') {
     $nodeVersion = & $nodeCommand.Source --version
     if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v(\d+)\.' -or [int]$Matches[1] -lt 20) {
         throw 'Node.js 20 or later is required for the Web Survey browser probes.'
+    }
+}
+if ($isEnter) {
+    if (-not (Test-Path -LiteralPath $enterBrowserProbe) -or
+        -not (Test-Path -LiteralPath (Join-Path $workspace 'eng\browser-tests\node_modules\playwright\package.json'))) {
+        throw 'Install the locked browser-test dependencies from eng\browser-tests before running the Web Enter browser probe.'
+    }
+    $nodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue
+    if (-not $nodeCommand) { throw 'Node.js 20 or later is required for the Web Enter browser probe.' }
+    $nodeVersion = & $nodeCommand.Source --version
+    if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v(\d+)\.' -or [int]$Matches[1] -lt 20) {
+        throw 'Node.js 20 or later is required for the Web Enter browser probe.'
     }
 }
 if (-not $localDb) { throw 'SQL Server LocalDB is required.' }
@@ -298,20 +311,21 @@ VALUES
     finally { $connection.Dispose() }
 
     [void][Reflection.Assembly]::LoadFrom((Join-Path $bin $commonAssembly))
+    $probeConfigPath = Join-Path $fixtureDirectory 'SurveyApiDatabaseProbe.exe.config'
+    if (-not (Test-Path -LiteralPath $probeConfigPath)) {
+        throw "Synthetic database key configuration not found: $probeConfigPath"
+    }
+    $probeConfig = New-Object System.Xml.XmlDocument
+    $probeConfig.Load($probeConfigPath)
+    $passphrase = $probeConfig.SelectSingleNode("/configuration/appSettings/add[@key='KeyForConnectionStringPassphrase']").GetAttribute('value')
+    $salt = $probeConfig.SelectSingleNode("/configuration/appSettings/add[@key='KeyForConnectionStringSalt']").GetAttribute('value')
+    $vector = $probeConfig.SelectSingleNode("/configuration/appSettings/add[@key='KeyForConnectionStringVector']").GetAttribute('value')
     if ($isEnter) {
-        $keys = [Epi.Web.Enter.Common.Security.KeyMaterial]::Generate()
+        $keys = New-Object Epi.Web.Enter.Common.Security.KeyMaterial($passphrase, $salt, $vector)
         $crypto = [Epi.Web.Enter.Common.Security.Cryptography]
     } else {
-        $probeConfigPath = Join-Path $fixtureDirectory 'SurveyApiDatabaseProbe.exe.config'
-        if (-not (Test-Path -LiteralPath $probeConfigPath)) {
-            throw "Synthetic database key configuration not found: $probeConfigPath"
-        }
-        $probeConfig = New-Object System.Xml.XmlDocument
-        $probeConfig.Load($probeConfigPath)
         $keys = New-Object Epi.Web.Common.Security.KeyMaterial(
-            $probeConfig.SelectSingleNode("/configuration/appSettings/add[@key='KeyForConnectionStringPassphrase']").GetAttribute('value'),
-            $probeConfig.SelectSingleNode("/configuration/appSettings/add[@key='KeyForConnectionStringSalt']").GetAttribute('value'),
-            $probeConfig.SelectSingleNode("/configuration/appSettings/add[@key='KeyForConnectionStringVector']").GetAttribute('value'))
+            $passphrase, $salt, $vector)
         $tokenKeys = [Epi.Web.Common.Security.KeyMaterial]::Generate()
         $crypto = [Epi.Web.Common.Security.Cryptography]
     }
@@ -325,7 +339,8 @@ VALUES
             $managerKey = [Convert]::ToBase64String($keyBytes)
         }
     } finally { $rng.Dispose() }
-    $entity = 'metadata=res://*/Epi.Web.Model.csdl|res://*/Epi.Web.Model.ssdl|res://*/Epi.Web.Model.msl;provider=System.Data.SqlClient;provider connection string="' + $ado + '"'
+    $entityAdo = $ado + ';MultipleActiveResultSets=True'
+    $entity = 'metadata=res://*/Epi.Web.Model.csdl|res://*/Epi.Web.Model.ssdl|res://*/Epi.Web.Model.msl;provider=System.Data.SqlClient;provider connection string="' + $entityAdo + '"'
 
     New-Item -ItemType Directory -Path $siteBin -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $source 'Global.asax'), (Join-Path $source $serviceFile) -Destination $site
@@ -364,18 +379,134 @@ VALUES
             $connection.Open()
             $command = $connection.CreateCommand()
             $command.CommandText = @'
+INSERT dbo.Role (RoleValue, RoleDescription) VALUES (1, 'Synthetic base role');
 INSERT dbo.Role (RoleValue, RoleDescription) VALUES (2, 'Synthetic login role');
 DECLARE @role int = SCOPE_IDENTITY();
+-- Web Enter writes RecordSourceId 1 and Web Survey writes 2; the shared database fixture seeds only 3 and 4.
+INSERT dbo.lk_RecordSource (RecordSourceId, RecordSource)
+SELECT source.Id, source.Name
+FROM (VALUES (1, 'WebEnter'), (2, 'WebSurvey')) source (Id, Name)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.lk_RecordSource existing WHERE existing.RecordSourceId = source.Id);
 INSERT dbo.[User] (UserName, FirstName, LastName, PasswordHash, ResetPassword, EmailAddress, PhoneNumber, UGuid)
 VALUES (@name, 'Synthetic', 'Login', @hash, 0, @name, '', NEWID());
 DECLARE @user int = SCOPE_IDENTITY();
+UPDATE dbo.SurveyMetaData
+SET OwnerId = @user, IsSQLProject = 0, IsShareable = 0, DataAccessRuleId = 1, ViewId = 1
+WHERE SurveyId = @survey;
+-- Publishing always sets these flags, and the EF mapper casts them to bool. Web Enter reads an arbitrary
+-- SurveyMetaData row when a request omits SurveyId (child redirects do), so every seeded form must be realistic.
+UPDATE dbo.SurveyMetaData
+SET IsSQLProject = COALESCE(IsSQLProject, 0), IsShareable = COALESCE(IsShareable, 0)
+WHERE IsSQLProject IS NULL OR IsShareable IS NULL;
+INSERT dbo.ResponseDisplaySettings (FormId, ColumnName, SortOrder)
+VALUES (@survey, 'Question1', 1);
 INSERT dbo.UserOrganization (UserID, OrganizationID, RoleId, Active)
 SELECT @user, OrganizationId, @role, 1 FROM dbo.SurveyMetaData WHERE SurveyId = @survey;
+INSERT dbo.SurveyResponseUser (UserId, ResponseId)
+SELECT @user, response.ResponseId
+FROM dbo.SurveyResponse response
+WHERE response.SurveyId = @survey
+  AND NOT EXISTS (
+      SELECT 1 FROM dbo.SurveyResponseUser link
+      WHERE link.UserId = @user AND link.ResponseId = response.ResponseId
+  );
 '@
             [void]$command.Parameters.AddWithValue('@name', $syntheticUser)
             [void]$command.Parameters.AddWithValue('@hash', $passwordHash)
             [void]$command.Parameters.AddWithValue('@survey', [guid]$surveyId)
             [void]$command.ExecuteNonQuery()
+        }
+        finally { $connection.Dispose() }
+
+        $connection = New-Object System.Data.SqlClient.SqlConnection $ado
+        try {
+            $connection.Open()
+            $command = $connection.CreateCommand()
+            $command.CommandText = 'SELECT CONVERT(nvarchar(max), TemplateXML) FROM dbo.SurveyMetaData WHERE SurveyId = @surveyId'
+            [void]$command.Parameters.AddWithValue('@surveyId', [guid]$surveyId)
+            $templateXml = [string]$command.ExecuteScalar()
+            $template = New-Object System.Xml.XmlDocument
+            $template.LoadXml($templateXml)
+            $page = $template.SelectSingleNode('/Template/Project/View/Page')
+            $dateField = $page.SelectSingleNode('Field[@Name="Question1"]').CloneNode($true)
+            $dateField.SetAttribute('Name', 'DateQuestion')
+            $dateField.SetAttribute('PromptText', 'Synthetic date question')
+            # Position is the zero-based page index, not the on-page order.
+            $dateField.SetAttribute('Position', '0')
+            $dateField.SetAttribute('TabIndex', '1')
+            $dateField.SetAttribute('FieldTypeId', '7')
+            $dateField.SetAttribute('UniqueId', [guid]::NewGuid().ToString())
+            $dateField.SetAttribute('FieldId', '5')
+            $dateField.SetAttribute('PromptLeftPositionPercentage', '0.1640625')
+            $dateField.SetAttribute('PromptTopPositionPercentage', '0.14')
+            $dateField.SetAttribute('ControlLeftPositionPercentage', '0.1640625')
+            $dateField.SetAttribute('ControlTopPositionPercentage', '0.16')
+            [void]$page.AppendChild($dateField)
+            $relatedButton = $page.SelectSingleNode('Field[@Name="Question1"]').CloneNode($true)
+            $relatedButton.SetAttribute('Name', 'ChildRecords')
+            $relatedButton.SetAttribute('PromptText', 'Child records')
+            $relatedButton.SetAttribute('FieldTypeId', '20')
+            $relatedButton.SetAttribute('RelatedViewId', '2')
+            $relatedButton.SetAttribute('FieldId', '6')
+            $relatedButton.SetAttribute('TabIndex', '2')
+            $relatedButton.SetAttribute('UniqueId', [guid]::NewGuid().ToString())
+            [void]$page.AppendChild($relatedButton)
+            $command = $connection.CreateCommand()
+            $command.CommandText = 'UPDATE dbo.SurveyMetaData SET TemplateXML = @template WHERE SurveyId = @surveyId'
+            $templateParameter = $command.Parameters.Add('@template', [System.Data.SqlDbType]::Xml)
+            $templateParameter.Value = $template.OuterXml
+            [void]$command.Parameters.AddWithValue('@surveyId', [guid]$surveyId)
+            [void]$command.ExecuteNonQuery()
+
+            $relatedChildId = [guid]::NewGuid()
+            $childTemplate = $template.Clone()
+            $childView = $childTemplate.SelectSingleNode('/Template/Project/View')
+            $childView.SetAttribute('Name', 'SyntheticChild')
+            $childView.SetAttribute('ViewId', '2')
+            $childView.SetAttribute('IsRelatedView', 'True')
+            $childPage = $childView.SelectSingleNode('Page')
+            $childPage.SetAttribute('ViewId', '2')
+            $childPage.SetAttribute('Name', 'Synthetic child page')
+            foreach ($fieldName in 'DateQuestion', 'ChildRecords') {
+                $field = $childPage.SelectSingleNode("Field[@Name='$fieldName']")
+                if ($field) { [void]$childPage.RemoveChild($field) }
+            }
+            $childQuestion = $childPage.SelectSingleNode('Field[@Name="Question1"]')
+            $childQuestion.SetAttribute('Name', 'ChildQuestion')
+            $childQuestion.SetAttribute('PromptText', 'Synthetic child question')
+            $childQuestion.SetAttribute('PageName', 'Synthetic child page')
+            $childQuestion.SetAttribute('UniqueId', [guid]::NewGuid().ToString())
+            $command = $connection.CreateCommand()
+            $command.CommandText = @'
+INSERT dbo.SurveyMetaData
+    (SurveyId, SurveyTypeId, StartDate, ClosingDate, SurveyName, TemplateXML, UserPublishKey, TemplateXMLSize, OrganizationId, ParentId, ViewId,
+     OwnerId, IsSQLProject, IsShareable, DataAccessRuleId)
+SELECT @childId, SurveyTypeId, StartDate, ClosingDate, 'Synthetic related child', @template, UserPublishKey, DATALENGTH(@template), OrganizationId, @parentId, 2,
+     OwnerId, COALESCE(IsSQLProject, 0), COALESCE(IsShareable, 0), COALESCE(DataAccessRuleId, 1)
+FROM dbo.SurveyMetaData WHERE SurveyId = @parentId;
+'@
+            [void]$command.Parameters.AddWithValue('@childId', $relatedChildId)
+            $childTemplateParameter = $command.Parameters.Add('@template', [System.Data.SqlDbType]::Xml)
+            $childTemplateParameter.Value = $childTemplate.OuterXml
+            [void]$command.Parameters.AddWithValue('@parentId', [guid]$surveyId)
+            if ($command.ExecuteNonQuery() -lt 1) { throw 'Failed to seed the synthetic related child survey.' }
+
+            $reportId = [guid]::NewGuid()
+            $command = $connection.CreateCommand()
+            $command.CommandText = @'
+INSERT dbo.SurveyReportsInfo
+    (ReportId, SurveyId, ReportVersion, DateCreated, DateEdited, DataSource, RecordCount, ReportName, ReportXml, ReportDataSize)
+VALUES
+    (@reportId, @surveyId, 1, SYSUTCDATETIME(), SYSUTCDATETIME(), 'Synthetic hosted source', 1, 'Synthetic hosted report', '<Report />', 0);
+INSERT dbo.SurveyReports
+    (ReportId, GadgetId, GadgetNumber, GadgetVersion, ReportHtml, DateCreated, DateEdited)
+VALUES
+    (@reportId, NEWID(), 0, 1, '<section id="synthetic-report-fixture">Synthetic hosted Report fixture</section>', SYSUTCDATETIME(), SYSUTCDATETIME());
+'@
+            [void]$command.Parameters.AddWithValue('@reportId', $reportId)
+            [void]$command.Parameters.AddWithValue('@surveyId', [guid]$surveyId)
+            [void]$command.ExecuteNonQuery()
+            Write-Output 'PASS: seeded Web Enter browser fixtures for mobile date and Report pages'
         }
         finally { $connection.Dispose() }
     }
@@ -409,7 +540,10 @@ SELECT @user, OrganizationId, @role, 1 FROM dbo.SurveyMetaData WHERE SurveyId = 
         '/reference:System.Web.dll', '/reference:System.Web.Routing.dll', '/reference:System.ServiceModel.dll',
         "/reference:$(Join-Path $mvcBin 'Epi.Web.MVC.dll')", "/reference:$(Join-Path $mvcBin 'Epi.Web.WCF.SurveyService.dll')",
         "/reference:$(Join-Path $mvcBin 'System.Web.Mvc.dll')")
-    if ($isEnter) { $mvcCompilerArguments += '/define:WEB_ENTER' }
+    if ($isEnter) {
+        $mvcCompilerArguments += '/define:WEB_ENTER'
+        $mvcCompilerArguments += "/reference:$(Join-Path $mvcBin 'Epi.Web.Enter.Common.dll')"
+    }
     & $compiler @mvcCompilerArguments $mvcProbeSource
     if ($LASTEXITCODE -ne 0) { throw "Could not compile the $Product MVC probe." }
     [IO.File]::WriteAllText((Join-Path $mvcSite 'Global.asax'),
@@ -1154,6 +1288,25 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
                 finally { $response.Dispose() }
             }
             Write-Output "PASS: Web Enter $appPath accepts the synthetic password, rejects the wrong password, and retains the signed-in session"
+        }
+
+        $env:EPI_SYNTHETIC_WEBENTER_USER = $syntheticUser
+        $env:EPI_SYNTHETIC_WEBENTER_PASSWORD = $syntheticPassword
+        try {
+            try {
+                $ErrorActionPreference = 'Continue'
+                $browserOutput = @(& $nodeCommand.Source $enterBrowserProbe "http://localhost:$httpPort" $surveyId $reportId 2>&1)
+                $browserExitCode = $LASTEXITCODE
+            }
+            finally { $ErrorActionPreference = 'Stop' }
+            $browserOutput | ForEach-Object { Write-Output $_ }
+        }
+        finally {
+            Remove-Item Env:EPI_SYNTHETIC_WEBENTER_USER -ErrorAction SilentlyContinue
+            Remove-Item Env:EPI_SYNTHETIC_WEBENTER_PASSWORD -ErrorAction SilentlyContinue
+        }
+        if ($browserExitCode -ne 0) {
+            throw "Web Enter hosted Playwright probe failed ($browserExitCode)."
         }
     }
 

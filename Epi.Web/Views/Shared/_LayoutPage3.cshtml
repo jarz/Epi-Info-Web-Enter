@@ -11,10 +11,9 @@
     <script src="@Url.Content("~/Scripts/jquery-migrate-report-3.6.0.min.js")"></script>
     <script src="@Url.Content("~/Scripts/jquery-ui-report-1.13.3.min.js")"></script>
     <link href="@Url.Content("~/Content/css/jquery-ui-report/jquery-ui.min.css")" rel="stylesheet" type="text/css" />
-    <link href="@Url.Content("~/Content/css/bootstrap.min.css")" rel="Stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/css/bootstrap-report-5.3.9.min.css")" rel="Stylesheet" type="text/css" />
     <meta name="viewport" content="width=device-width">
     <script type="text/javascript" src="@Url.Content("~/Scripts/jquery.tools.min.js")"></script>
-    <script type="text/javascript" src="@Url.Content("~/Scripts/bootstrapV4.min.js")"></script>
     <script type="text/javascript">
 
         //debugger;
@@ -77,6 +76,45 @@
             //});
     </script>
     <style>
+        /* Keep Bootstrap 4 metrics that published Dashboard gadget HTML and this layout were designed against. */
+        .navbar {
+            --bs-navbar-padding-x: 1rem;
+        }
+
+        .container-fluid, .row {
+            --bs-gutter-x: 30px;
+        }
+
+        [class^="col-"], [class*=" col-"] {
+            position: relative;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .row > :not([class^="col-"]):not([class*=" col-"]) {
+            flex-shrink: 1;
+            width: auto;
+            max-width: none;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        small, .small {
+            font-size: 80%;
+            font-weight: 400;
+        }
+
+        caption {
+            padding-top: .75rem;
+            padding-bottom: .75rem;
+            color: #6c757d;
+        }
+
+        hr {
+            opacity: 1;
+            border-top-color: rgba(0, 0, 0, .1);
+        }
+
         .GadgetDiv {
             padding-top: 3px;
             padding-right: 3px;

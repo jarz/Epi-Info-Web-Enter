@@ -294,7 +294,7 @@
 
     $(document).ready(function () {
 
-        $('#formdisplay').live("click", function () {
+        $(document).on("click", "#formdisplay", function () {
             CCE_HasFormValuesChanged();
 
         })

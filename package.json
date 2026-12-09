@@ -14,6 +14,7 @@
     "assets:test": "node --test scripts/restore-assets.test.cjs"
   },
   "dependencies": {
+    "bootstrap": "5.3.9",
     "jquery": "3.8.0",
     "jquery-migrate": "3.6.0",
     "jquery-ui-dist": "1.13.3"

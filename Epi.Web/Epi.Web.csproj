@@ -301,7 +301,8 @@
     <Content Include="Content\images\user12.png" />
     <Content Include="Content\images\video.png" />
     <Content Include="Content\images\warn.png" />
-    <Content Include="Content\css\bootstrap.min.css" />
+    <Content Include="Content\css\bootstrap-report-5.3.9.min.css" />
+    <Content Include="Content\css\bootstrap-report-LICENSE.txt" />
     <Content Include="Content\css\c3.min.css" />
     <Content Include="Content\css\jquery-report-LICENSE.txt" />
     <Content Include="Content\css\jquery-migrate-report-LICENSE.txt" />
@@ -328,7 +329,6 @@
     <Content Include="Scripts\awesomplete.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
-    <Content Include="Scripts\bootstrapV4.min.js" />
     <Content Include="Scripts\c3.min.js" />
     <Content Include="Scripts\CheckCodeEngine.js" />
     <Content Include="Scripts\d3-5.8.2.min.js" />

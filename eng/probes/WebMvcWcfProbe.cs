@@ -1,6 +1,7 @@
 using System;
 using System.Configuration;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Security;
 using System.Reflection;
@@ -24,8 +25,23 @@ namespace SyntheticWebProbe
 {
     public class ProbeApplication : HttpApplication
     {
+        // Upstream controllers swallow some exceptions; keep recent first-chance faults for diagnostics.
+        internal static readonly System.Collections.Concurrent.ConcurrentQueue<string> RecentExceptions =
+            new System.Collections.Concurrent.ConcurrentQueue<string>();
+
         protected void Application_Start()
         {
+            AppDomain.CurrentDomain.FirstChanceException += (sender, args) =>
+            {
+                if (args.Exception is Microsoft.CSharp.RuntimeBinder.RuntimeBinderException || args.Exception is HttpException) return;
+                var site = args.Exception.TargetSite;
+                var inner = args.Exception.InnerException;
+                RecentExceptions.Enqueue(DateTime.UtcNow.ToString("o") + " " + args.Exception.GetType().FullName + ": " +
+                    args.Exception.Message + " @ " + (site == null ? "?" : (site.DeclaringType == null ? "" : site.DeclaringType.FullName) + "." + site.Name) +
+                    (inner == null ? "" : " | inner " + inner.GetType().FullName + ": " + inner.Message));
+                string discarded;
+                while (RecentExceptions.Count > 40 && RecentExceptions.TryDequeue(out discarded)) { }
+            };
             foreach (var assembly in new[]
             {
                 new { Name = "System.Web.Http", Setting = "SyntheticWebApiVersion" },
@@ -81,9 +97,19 @@ namespace SyntheticWebProbe
         protected void Application_Error()
         {
             Exception error = Server.GetLastError();
+            string detail = error.ToString();
+#if WEB_ENTER
+            for (Exception current = error; current != null; current = current.InnerException)
+            {
+                var fault = current as FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException>;
+                if (fault == null || fault.Detail == null) continue;
+                detail = "WCF fault: " + fault.Detail.CustomMessage + " | " + fault.Detail.Source + " | " + fault.Detail.StackTrace + " || " + detail;
+                break;
+            }
+#endif
             Response.StatusCode = 500;
             Response.ContentType = "text/html";
-            Response.Write("<title>" + HttpUtility.HtmlEncode(error.ToString()) + "</title>");
+            Response.Write("<title>" + HttpUtility.HtmlEncode(detail) + "</title>");
             Server.ClearError();
         }
     }
@@ -99,6 +125,148 @@ namespace SyntheticWebProbe
                 name = User.Identity.Name,
                 email = Session["UserEmailAddress"],
                 hasUserId = Session["UserId"] is string
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+        [Authorize]
+        public ActionResult Organizations()
+        {
+            var request = new Epi.Web.Enter.Common.Message.OrganizationRequest
+            {
+                UserId = Epi.Web.MVC.Utility.SurveyHelper.GetDecryptUserId(Session["UserId"].ToString())
+            };
+            try
+            {
+                var facade = DependencyResolver.Current.GetService<Epi.Web.MVC.Facade.ISurveyFacade>();
+                var response = facade.GetOrganizationsByUserId(request);
+                return Json(new
+                {
+                    userId = request.UserId,
+                    organizations = response.OrganizationList.Count
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException> error)
+            {
+                return Json(new
+                {
+                    userId = request.UserId,
+                    error = error.Detail.CustomMessage,
+                    stack = error.Detail.StackTrace
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [Authorize]
+        public ActionResult SurveyAnswer(string responseId, string surveyId)
+        {
+            var facade = DependencyResolver.Current.GetService<Epi.Web.MVC.Facade.ISurveyFacade>();
+            int userId = Epi.Web.MVC.Utility.SurveyHelper.GetDecryptUserId(Session["UserId"].ToString());
+            try
+            {
+                var responses = facade.GetSurveyAnswerResponse(responseId, surveyId, userId).SurveyResponseList;
+                return Json(new
+                {
+                    count = responses.Count,
+                    responses = responses.Select(response => new { response.ResponseId, response.SurveyId, response.ViewId, response.RelateParentId })
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException> error)
+            {
+                return Json(new { error = error.Detail.CustomMessage, source = error.Detail.Source, stack = error.Detail.StackTrace },
+                    JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public ActionResult Exceptions()
+        {
+            return Json(ProbeApplication.RecentExceptions.ToArray(), JsonRequestBehavior.AllowGet);
+        }
+
+        [Authorize]
+        public ActionResult Report(string reportId)
+        {
+            var facade = DependencyResolver.Current.GetService<Epi.Web.MVC.Facade.ISurveyFacade>();
+            var request = new Epi.Web.Enter.Common.Message.PublishReportRequest();
+            request.ReportInfo.ReportId = reportId;
+            try
+            {
+                var reports = facade.GetSurveyReport(request).Reports;
+                return Json(new { count = reports.Count, gadgets = reports.Select(report => report.Gadgets.Count) },
+                    JsonRequestBehavior.AllowGet);
+            }
+            catch (FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException> error)
+            {
+                return Json(new { error = error.Detail.CustomMessage, source = error.Detail.Source, stack = error.Detail.StackTrace },
+                    JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception error)
+            {
+                return Json(new { error = error.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [Authorize]
+        public ActionResult Forms()
+        {
+            var request = new Epi.Web.Enter.Common.Message.FormsInfoRequest();
+            request.Criteria.UserId = Epi.Web.MVC.Utility.SurveyHelper.GetDecryptUserId(Session["UserId"].ToString());
+            request.Criteria.CurrentOrgId = int.Parse(Session["SelectedOrgId"].ToString());
+            var facade = DependencyResolver.Current.GetService<Epi.Web.MVC.Facade.ISurveyFacade>();
+            var forms = facade.GetFormsInfoModelList(request);
+            var diagnostics = new System.Collections.Generic.List<object>();
+            if (forms.Count > 0)
+            {
+                var settingsRequest = new Epi.Web.Enter.Common.Message.FormSettingRequest();
+                settingsRequest.FormInfo.FormId = forms[0].FormId;
+                settingsRequest.FormInfo.UserId = request.Criteria.UserId;
+                settingsRequest.CurrentOrgId = request.Criteria.CurrentOrgId;
+                settingsRequest.FormInfoOnly = true;
+                Epi.Web.Enter.Common.Message.FormSettingResponse settings = null;
+                try
+                {
+                    settings = facade.GetFormSettings(settingsRequest);
+                    diagnostics.Add(new { step = "form settings", count = settings.FormSetting.ColumnNameList.Count });
+                }
+                catch (FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException> error)
+                {
+                    diagnostics.Add(new { step = "form settings", error = error.Detail.CustomMessage, stack = error.Detail.StackTrace });
+                }
+                try
+                {
+                    var userRequest = new Epi.Web.Enter.Common.Message.UserRequest();
+                    userRequest.User.UserId = request.Criteria.UserId;
+                    userRequest.Organization.OrganizationId = request.Criteria.CurrentOrgId;
+                    diagnostics.Add(new { step = "user role", count = facade.GetUserInfo(userRequest).User.Count });
+                }
+                catch (FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException> error)
+                {
+                    diagnostics.Add(new { step = "user role", error = error.Detail.CustomMessage, stack = error.Detail.StackTrace });
+                }
+                if (settings != null)
+                {
+                    var responseRequest = new Epi.Web.Enter.Common.Message.SurveyAnswerRequest();
+                    responseRequest.Criteria.SurveyId = forms[0].FormId;
+                    responseRequest.Criteria.PageNumber = 1;
+                    responseRequest.Criteria.UserId = request.Criteria.UserId;
+                    responseRequest.Criteria.IsSqlProject = settings.FormInfo.IsSQLProject;
+                    responseRequest.Criteria.IsShareable = settings.FormInfo.IsShareable;
+                    responseRequest.Criteria.UserOrganizationId = request.Criteria.CurrentOrgId;
+                    try
+                    {
+                        diagnostics.Add(new { step = "response list", count = facade.GetFormResponseList(responseRequest).SurveyResponseList.Count });
+                    }
+                    catch (FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException> error)
+                    {
+                        diagnostics.Add(new { step = "response list", error = error.Detail.CustomMessage, stack = error.Detail.StackTrace });
+                    }
+                }
+            }
+            return Json(new
+            {
+                userId = request.Criteria.UserId,
+                organizationId = request.Criteria.CurrentOrgId,
+                forms = forms.Select(form => new { form.FormId, form.FormName, form.UserId, form.OrganizationId }),
+                diagnostics
             }, JsonRequestBehavior.AllowGet);
         }
 #endif
