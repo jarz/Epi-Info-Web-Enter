@@ -16,6 +16,14 @@ async function main() {
     assert.doesNotMatch(activeLayout, /jquery\.mobile-(?:1\.\d|datebox)|jquery\.mobile\.(?:datebox|simpledialog)|mobileinit|jquery-1\.7\.1\.js/i);
 
     for (const obsolete of [
+        'Scripts/jquery-1.6.4.min.js',
+        'Scripts/jquery-1.7.1.js',
+        'Scripts/jquery-ui-1.8.11.min.js',
+        'Scripts/jquery.js',
+        'Scripts/jquery.validate.js',
+        'Scripts/jquery.validate.unobtrusive.min.js',
+        'Content/themes/base/jquery.ui.core.css',
+        'Content/css/ui-lightness/jquery-ui-1.8.16.custom.css',
         'Content/jquery.mobile-1.0b3.css',
         'Content/jquery.mobile-1.0b3.min.css',
         'Content/jquery.mobile-1.1.1.css',

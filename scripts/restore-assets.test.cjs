@@ -161,3 +161,30 @@ test('Organization admin view uses the local jQuery UI stylesheet from its layou
     assert.match(layout, /~\/Content\/css\/jquery-ui-report\/jquery-ui\.min\.css/);
     assert.doesNotMatch(orgInfo, /code\.jquery\.com/i);
 });
+
+test('Unreferenced legacy jQuery layout, bundles, and assets are removed', () => {
+    const project = fs.readFileSync(path.join(root, 'Epi.Web/Epi.Web.csproj'), 'utf8');
+    const bundles = fs.readFileSync(path.join(root, 'Epi.Web/App_Start/BundleConfig.cs'), 'utf8');
+    const retiredProjectAssets = [
+        'Scripts/jquery-1.6.4.min.js',
+        'Scripts/jquery-1.7.1.js',
+        'Scripts/jquery-ui-1.8.11.min.js',
+        'Scripts/jquery.js',
+        'Scripts/jquery.form.js',
+        'Scripts/jquery.ui.dialog.js',
+        'Scripts/jquery.validate.js',
+        'Scripts/jquery.validate.unobtrusive.min.js',
+        'Scripts/jquery.validationEngine.js',
+        'Content/themes/base/jquery.ui.core.css',
+        'Content/css/ui-lightness/jquery-ui-1.8.16.custom.css'
+    ];
+
+    assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Views/Shared/_LayoutPage2.cshtml')), false);
+    assert.doesNotMatch(bundles, /~\/bundles\/jquery(?:ui|val)?"|Content\/themes\/base/);
+
+    for (const asset of retiredProjectAssets) {
+        const projectPath = asset.replaceAll('/', '\\');
+        assert.ok(!project.includes(`Content Include="${projectPath}"`), `${projectPath} must not ship`);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web', asset)), false, `${asset} must be removed`);
+    }
+});
