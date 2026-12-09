@@ -88,7 +88,6 @@
     <PackageReference Include="CommonServiceLocator" VersionOverride="1.0.0" />
     <PackageReference Include="EntityFramework" />
     <PackageReference Include="jQuery" />
-    <PackageReference Include="jquery.mobile" />
     <PackageReference Include="jQuery.UI.Combined" />
     <PackageReference Include="jQuery.Validation" />
     <PackageReference Include="jQuery.vsdoc" />

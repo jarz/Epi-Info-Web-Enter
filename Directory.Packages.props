@@ -19,7 +19,6 @@
     <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
     <PackageVersion Include="Unity" Version="4.0.1" />
     <PackageVersion Include="jQuery" Version="1.6.4" />
-    <PackageVersion Include="jquery.mobile" Version="0.5.3" />
     <PackageVersion Include="jQuery.UI.Combined" Version="1.8.11" />
     <PackageVersion Include="jQuery.Validation" Version="1.8.1" />
     <PackageVersion Include="jQuery.vsdoc" Version="1.6" />
