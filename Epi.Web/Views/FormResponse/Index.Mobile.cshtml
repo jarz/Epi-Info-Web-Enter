@@ -151,34 +151,13 @@ var pageId = $('#hidPageNumber').val();
             
             if (data.Status == 2) {
                 //$('#' + obj.id).closest("form").submit();
-                $(this).simpledialog2({
-                    'mode': 'blank',
-                    //'prompt': false,
-                    'forceInput': false,
-                    'headerText': 'Delete Record',
-                    'headerClose': true,
-                    'themeDialog': "b",
-                    
-
-                    //'animation':true,
-                   // 'click': function()
-                                    
-                    //'useModal': true,
-                    //'buttons': {
-                    //    'OK': {
-                    //        click: function () {
-                    //            $('#dialogoutput').text('OK');
-                    //            alert(test);
-                    //        }
-                    //    }
-
-                    //},
-
-                  // 'blankContent': "<div id='exitdialog' > alertlhd </div>"
-
-
-
-                   'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">Are you sure you want to delete this record?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a id='simpleyes' onclick ='ExitSurvey();'  class='login'  style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Yes</a>        <a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">No</a></div></p>"
+                MobileDialogs.show({
+                    title: 'Delete Record',
+                    message: 'Are you sure you want to delete this record?',
+                    buttons: [
+                        { label: 'Yes', onClick: ExitSurvey },
+                        { label: 'No', autofocus: true }
+                    ]
                 });
             }
             else
@@ -190,27 +169,10 @@ var pageId = $('#hidPageNumber').val();
                 //alert("loggedInUserId "+ loggedInUserId);
                 //alert("data.LastActiveUserId " + data.LastActiveUserId);
                 if (EditingDuration <= SessionTimeOut && loggedInUserId != data.LastActiveUserId) {
-                    
-                    $(this).simpledialog2({'mode': 'blank',
-                        //'prompt': false,
-                        'forceInput': false,
-                        'headerText': 'Delete Mode',
-                        'headerClose': true,
-                        'themeDialog': "b",
-
-                        //'useModal': true,
-                        //'buttons': {
-                        //    'OK': {
-                        //        click: function () {
-                        //            $('#dialogoutput').text('OK');
-                        //            alert(test);
-                        //        }
-                        //    }
-
-                        //},
-
-
-                        'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">This record is being edited by another user.</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'><a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">OK</a></div></p>"
+                    MobileDialogs.show({
+                        title: 'Delete Mode',
+                        message: 'This record is being edited by another user.',
+                        buttons: [{ label: 'OK' }]
                     });
                   
                 }
@@ -239,24 +201,14 @@ var pageId = $('#hidPageNumber').val();
         var RID = $(this).val()
         $("#hidSelectedResponseId").val(RID);
         //  alert( $("#hidSelectedResponseId").val() +"simo");
-        $(this).simpledialog2({
-            'mode': 'blank',
-            'prompt': false,
-            'forceInput': false,
-            'useModal': true,
-            'buttons': {
-                'OK': {
-                    click: function () {
-                        $('#dialogoutput').text('OK');
-                        alert(test);
-                    }
-                }
-
-            },
-
-
-            'fullHTML': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">Are you sure you want to delete this record?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a id='simpleyes' onclick ='DeleteBranch();'  class='login'  style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Yes</a>        <a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">No</a></div></p>"
-        })
+        MobileDialogs.show({
+            title: 'Delete Record',
+            message: 'Are you sure you want to delete this record?',
+            buttons: [
+                { label: 'Yes', onClick: DeleteBranch },
+                { label: 'No', autofocus: true }
+            ]
+        });
 
 
     });
@@ -376,27 +328,10 @@ var pageId = $('#hidPageNumber').val();
                 // if time elapsed is less the   system timeout
               
                 if (EditingDuration <= SessionTimeOut && loggedInUserId != data.LastActiveUserId) {
-                    $(this).simpledialog2({
-                        'mode': 'blank',
-                        
-                        //'prompt': false,
-                        'forceInput': false,
-                        'headerText': 'Edit Record',
-                        'headerClose': true,
-                        'themeDialog': "b",
-                        //'useModal': true,
-                        //'buttons': {
-                        //    'OK': {
-                        //        click: function () {
-                        //            $('#dialogoutput').text('OK');
-                        //            alert(test);
-                        //        }
-                        //    }
-
-                        //},
-
-                        
-                       'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">This record is being edited by another user.</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'><a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">OK</a></div></p>"
+                    MobileDialogs.show({
+                        title: 'Edit Record',
+                        message: 'This record is being edited by another user.',
+                        buttons: [{ label: 'OK' }]
                     });
                   
                 }
@@ -464,28 +399,14 @@ var pageId = $('#hidPageNumber').val();
             {
                // $("#exitdialog").data('ResponseId', ResponseId)
               //  $("#exitdialog").dialog("open");
-                $(this).simpledialog2({
-                    'mode': 'blank',
-                   // 'prompt': false,
-                    'forceInput': false,
-                    'headerText': 'Delete Record',
-                    'headerClose': true,
-                    'themeDialog': "b",
-
-                    //'useModal': true,
-                    //'buttons': {
-                    //    'OK': {
-                    //        click: function () {
-                    //            $('#dialogoutput').text('OK');
-                    //            alert(test);
-                    //        }
-                    //    }
-
-                    //},
-
-
-                    'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">Are you sure you want to delete this record?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a id='simpleyes' onclick ='ExitSurvey();'  class='login'  style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Yes</a>        <a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">No</a></div></p>"
-                })
+                MobileDialogs.show({
+                    title: 'Delete Record',
+                    message: 'Are you sure you want to delete this record?',
+                    buttons: [
+                        { label: 'Yes', onClick: ExitSurvey },
+                        { label: 'No', autofocus: true }
+                    ]
+                });
             }
             else{
 

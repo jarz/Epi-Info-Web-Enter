@@ -229,7 +229,6 @@
     <Content Include="Content\css\images\user.png" />
     <Content Include="Content\css\jloading-overlay.css" />
     <Content Include="Content\css\jquery-ui-1.8.16.custom.css" />
-    <Content Include="Content\css\jquery.mobile.simpledialog.min.css" />
     <Content Include="Content\css\jquery.simpledialog.0.1.css" />
     <Content Include="Content\css\jquery.ui.all.css" />
     <Content Include="Content\css\jquery.ui.base.css" />
@@ -237,6 +236,7 @@
     <Content Include="Content\css\jquery.ui.dialog.css" />
     <Content Include="Content\css\jquery.ui.theme.css" />
     <Content Include="Content\css\MobileEpiStyle.css" />
+    <Content Include="Content\css\MobileDialogs.css" />
     <Content Include="Content\css\MobilePage.css" />
     <Content Include="Content\css\overlay.png" />
     <Content Include="Content\css\page.css" />
@@ -446,7 +446,7 @@
     <Content Include="Scripts\jquery.mobile-1.0b3.min.js" />
     <Content Include="Scripts\jquery.mobile-1.1.1.js" />
     <Content Include="Scripts\jquery.mobile-1.1.1.min.js" />
-    <Content Include="Scripts\jquery.mobile.simpledialog.min.js" />
+    <Content Include="Scripts\MobileDialogs.js" />
     <Content Include="Scripts\jquery.number_format.js" />
     <Content Include="Scripts\jquery.numeric.js" />
     <Content Include="Scripts\jquery.PreventEnter.js" />

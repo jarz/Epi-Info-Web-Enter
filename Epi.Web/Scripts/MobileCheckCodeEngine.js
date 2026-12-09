@@ -1116,32 +1116,16 @@ function CCE_Days(pValue1, pValue2)
 /////////////////Simple  Dialogbox //////////////////////
 function CCE_ContextOpenSimpleDialogBox(Title,Prompt,id) 
 {
-        var passcode1 = '@Model.PassCode';
-   
-     
-                         $('#'+ id).simpledialog({
-                'mode' : 'blank',
-                'headerText' : Title,
-                'prompt': Title,
-                'forceInput': false,
-                'useModal':true,
-                'buttons' : {
-                              'OK': {
-                                click: function () {
-                                  $('#dialogoutput').text('OK');
-                                }
-                              }
-                       
-                            },
-                       'fullHTML': "<div id='SimpleDialogBox' title='"+ Title +"'><p><label id='SimpleDialogBoxPrempt'>"+ Prompt +"</label></p><p style='text-align:right;'><button  id='SimpleDialogBoxButton' type='button' style='width:100%;'onclick='CCE_CloseSimpleDialogBox("+ id.toString() +");'>Ok</button></p></div>"
-                  })
+    MobileDialogs.show({
+        title: Title,
+        message: Prompt,
+        buttons: [{ label: 'OK' }]
+    });
 }
 
 function CCE_CloseSimpleDialogBox(id) 
 {
-        
-        $(id).simpledialog('close');
-       
+    MobileDialogs.close();
 }
 
 function CCE_Substring(pValue1, pValue2, pValue3) 

@@ -715,12 +715,6 @@ text-decoration:none;
      
  }
  
- .ui-simpledialog-container
- {
-     background:white !important;
-     padding: 10px !important;
- }
-
 /*div.ui-checkbox, div.ui-radio, .ui-btn select, .ui-Radio { font-weight:400;}*/
 .ui-btn-text { text-align:left !important;}
 

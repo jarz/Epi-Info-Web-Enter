@@ -371,31 +371,13 @@
         var IsSaved = document.getElementById("HiddenIsSaved").value;
         var StatusId = document.getElementById("HiddenStatusId").value;
 
-        var Subject = "Link for Survey: " + '@Model.Form.SurveyInfo.SurveyName';
-        var passcode1 = '@Model.Form.PassCode';
         //if (StatusId == 'false' && '@Model.Form.StatusId' != '2' ) { //if clicking the save button for the first time
 
         if ('@Model.Form.IsSaved' == 'True') {
 
 
             if ('@Model.Form.StatusId' == '1') { //if clicking the save button for the first time    
-
-                $('#Savebutton1').simpledialog({
-                    'mode': 'blank',
-                    'prompt': false,
-                    'forceInput': false,
-                    'useModal': true,
-                    'buttons': {
-                        'OK': {
-                            click: function () {
-                                $('#dialogoutput').text('OK');
-                            }
-                        }
-
-                    },
-                    'fullHTML': "<div class='success'><div class='image'><img src='../../Content/images/button_check.png' style='vertical-align: middle; padding-right:5px; width:24px;'alt=''/></div><div class='message' style='width:85% !important;'>Your Survey has been saved.</div><div style='clear:both;'></div></div>  <p><span style='font-weight:bold;'>Survey Link:</span><br /><textarea " + "value=" + GetRedirectionUrl().toString() + "  id='url' cols='65'  style='  height:45px;  white-space:pre; background:#d6e7f5; border:1px solid #aecfea; padding:4px; margin-top:4px;' readonly='readonly'>" + GetRedirectionUrl().toString() + "</textarea></p><p style='font-weight:bold;'>Pass Code: <span id='spPassCode' style='font-size:12pt; background:#d6e7f5; border:1px solid #aecfea; padding:4px 10px;'>" + passcode1 + "</span></p> <hr/> <p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p><p><span style='font-weight:bold;'>Email Subject:</span><br /><textarea id='Subject' cols='65'  style='  height:30px;  white-space:pre; border:1px solid #aecfea; padding:4px; margin-top:4px;'>" + Subject + "</textarea></p><p><label for='email' style='font-weight:bold;'>Email:</label> <input id='email' type='email' /></p>  <p><label for='confirmemail'style='font-weight:bold;'>Confirm Email:</label> <input id='confirmemail' type='email' /><div align='center'> <a  onclick ='SendEmail();'  class='login'  style='width:50px; padding:8px 15px !important;'>Send Email</a></div></p>  <br /> <p style='font-size: 8pt; padding: 5px; background: #ffffa8; margin-top:-5px;'><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>"
-                })
-
+                ShowSavedSurveyDialog();
             }
 
         }
@@ -412,37 +394,44 @@
 
 
     });
- function SendEmail(){
- 
-  var emailAddress = $("#email").val();
-            var confirmemail = $("#confirmemail").val();
-            var redirectUrl = GetRedirectionUrl();
-            //var surveyName = $("#_surveyName").val();
-            var surveyName = '@Model.Form.SurveyInfo.SurveyName';
-             surveyName = ReplaceString(surveyName).toString();
-            var passCode = $('#spPassCode').text();
-            var EmailSubject = $('#Subject').val();
-             EmailSubject = ReplaceString(EmailSubject).toString();
-            //url to post for email to be sent
-            var postUrl = '@Url.Action("Notify","Post")';
-            if (ValidateEmail(emailAddress) && ValidateEmail(confirmemail)) {
-                if ($.trim(emailAddress) == $.trim(confirmemail)) {
-                    //Call notify function to send notification
-                    NotifyByEmail(emailAddress, redirectUrl, surveyName, postUrl, passCode,EmailSubject);
-                    //close the modal popup after processing
-                    $("#dialog").dialog("close");
-                }
-                else {
-                    alert("The email address did not match.");
-                }
+function ShowSavedSurveyDialog() {
+    var template = document.getElementById('savedSurveyDialogTemplate');
+    var data = document.getElementById('savedSurveyDialogData');
+    var content = template.content.cloneNode(true);
+    content.querySelector('#url').value = GetRedirectionUrl();
+    content.querySelector('#spPassCode').textContent = data.getAttribute('data-passcode');
+    content.querySelector('#Subject').value = 'Link for Survey: ' + data.getAttribute('data-survey-name');
+    content.querySelector('#sendSurveyEmail').addEventListener('click', SendEmail);
 
-            }
-            else {
-                // $('#email').after('<span class="error">Enter a valid email address.</span>');
-                alert('Enter a valid email address!');
-            }
- 
- }
+    MobileDialogs.show({
+        title: 'Your Survey has been saved.',
+        content: content,
+        buttons: [{ label: 'Close' }]
+    });
+}
+
+function SendEmail() {
+    var emailAddress = $('#email').val();
+    var confirmemail = $('#confirmemail').val();
+    var redirectUrl = GetRedirectionUrl();
+    var surveyName = document.getElementById('savedSurveyDialogData').getAttribute('data-survey-name');
+    var passCode = $('#spPassCode').text();
+    var EmailSubject = $('#Subject').val();
+    var postUrl = '@Url.Action("Notify","Post")';
+
+    if (ValidateEmail(emailAddress) && ValidateEmail(confirmemail)) {
+        if ($.trim(emailAddress) == $.trim(confirmemail)) {
+            NotifyByEmail(emailAddress, redirectUrl, surveyName, postUrl, passCode, EmailSubject);
+            MobileDialogs.close();
+        }
+        else {
+            alert('The email address did not match.');
+        }
+    }
+    else {
+        alert('Enter a valid email address!');
+    }
+}
  
  function updateXml(pName, pValue) {
  
@@ -498,145 +487,43 @@
  }
  // save button dialog
    
-    $(document).delegate('#Savebutton1', 'click', function() {
-
-//   var IsSaved  =  document.getElementById("HiddenIsSaved").value;
-//   var StatusId = document.getElementById("HiddenStatusId").value;
-//   
-        //    var Subject ="Link for Survey: " + '@Model.Form.SurveyInfo.SurveyName' ;
-        //    var passcode1 = '@Model.Form.PassCode';
-        //    if (StatusId == 'false' && '@Model.Form.StatusId' != '2' ) { //if clicking the save button for the first time
-//                
-//                    $('#successContent').show();
-//                    $('#successContent').append('<div class="success"><div class="image"><img src="@Url.Content("~/Content/images/button_check.png")" style="vertical-align:middle; padding-right: 5px;  width:24px;" alt=""/></div><div class="message">Your survey has been saved.<p style="text-align:left; margin-top:4px; margin-bottom:2px;"><button id="Savebutton2" type="button" name="copy" class="copylink">Get Survey Link & Pass Code</button></p></div><div style="clear:both;"></div></div>')
-
-//                         $(this).simpledialog({
-//                'mode' : 'blank',
-//                'prompt': false,
-//                'forceInput': false,
-//                'useModal':true,
-//                'buttons' : {
-//                              'OK': {
-//                                click: function () {
-//                                  $('#dialogoutput').text('OK');
-//                                }
-//                              }
-//                       
-//                            },
-//                      'fullHTML': "<div class='success'><div class='image'><img src='../../Content/images/button_check.png' style='vertical-align: middle; padding-right:5px; width:24px;'alt=''/></div><div class='message' style='width:85% !important;'>Your Survey has been saved.</div><div style='clear:both;'></div></div>  <p><span style='font-weight:bold;'>Survey Link:</span><br /><textarea " + "value=" + GetRedirectionUrl().toString() + "  id='url' cols='65'  style='  height:45px;  white-space:pre; background:#d6e7f5; border:1px solid #aecfea; padding:4px; margin-top:4px;' readonly='readonly'>" + GetRedirectionUrl().toString() + "</textarea></p><p style='font-weight:bold;'>Pass Code: <span id='spPassCode' style='font-size:12pt; background:#d6e7f5; border:1px solid #aecfea; padding:4px 10px;'>" + passcode1 + "</span></p> <hr/> <p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p><p><span style='font-weight:bold;'>Email Subject:</span><br /><textarea id='Subject' cols='65'  style='  height:30px;  white-space:pre; border:1px solid #aecfea; padding:4px; margin-top:4px;'>" + Subject +"</textarea></p><p><label for='email' style='font-weight:bold;'>Email:</label> <input id='email' type='email' /></p>  <p><label for='confirmemail'style='font-weight:bold;'>Confirm Email:</label> <input id='confirmemail' type='email' /><div align='center'> <a  onclick ='SendEmail();'  class='login'  style='width:50px; padding:8px 15px !important;'>Send Email</a></div></p>  <br /> <p style='font-size: 8pt; padding: 5px; background: #ffffa8; margin-top:-5px;'><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>"
-//                         })
-
-//                 }
-        //                 if ('@Model.Form.StatusId' == '2' && document.getElementById("HiddensuccessContent").value == "false"){
-//                    document.getElementById("HiddensuccessContent").value = "true";
-//                    $('#successContent').show();
-//                    $('#successContent').append('<div class="success"><div class="image"><img src="@Url.Content("~/Content/images/button_check.png")" style="vertical-align:middle; padding-right: 5px; width:24px" alt=""/></div><div class="message"> Your survey has been saved.<p style="text-align:left; margin-top:4px; margin-bottom:2px;"><button id="Savebutton2" type="button"  class="copylink">Get Survey Link & Pass Code</button></p></div><div style="clear:both;"></div></div>')
-
-//                 }
-
-         
- });
-
-
-
- $(document).delegate('#Savebutton2', 'click', function() {
-
-     var passcode1 = '@Model.Form.PassCode';
-     var Subject = "Link for Survey: " + '@Model.Form.SurveyInfo.SurveyName';
-     
-                         $(this).simpledialog({
-                'mode' : 'blank',
-                'prompt': false,
-                'forceInput': false,
-                'useModal':true,
-                'buttons' : {
-                              'OK': {
-                                click: function () {
-                                  $('#dialogoutput').text('OK');
-                                }
-                              }
-                       
-                            },
-                      'fullHTML': "<div class='success'><div class='image'><img src='../../Content/images/button_check.png' style='vertical-align: middle; padding-right:5px; width:24px;'alt=''/></div><div class='message' style='width:85% !important;'>Your Survey has been saved.</div><div style='clear:both;'></div></div>  <p><span style='font-weight:bold;'>Survey Link:</span><br /><textarea " + "value=" + GetRedirectionUrl().toString() + "  id='url' cols='65'  style='  height:45px;  white-space:pre; background:#d6e7f5; border:1px solid #aecfea; padding:4px; margin-top:4px;' readonly='readonly'>" + GetRedirectionUrl().toString() + "</textarea></p><p style='font-weight:bold;'>Pass Code: <span id='spPassCode' style='font-size:12pt; background:#d6e7f5; border:1px solid #aecfea; padding:4px 10px;'>" + passcode1 + "</span></p> <hr/> <p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p><p><span style='font-weight:bold;'>Email Subject:</span><br /><textarea id='Subject' cols='65'  style='  height:30px;  white-space:pre; border:1px solid #aecfea; padding:4px; margin-top:4px;'>"+ Subject +"</textarea></p><p><label for='email' style='font-weight:bold;'>Email:</label> <input id='email' type='email' /></p>  <p><label for='confirmemail' style='font-weight:bold;'>Confirm Email:</label> <input id='confirmemail' type='email' /><div align='center'> <a  onclick ='SendEmail();'  class='login'  style='width:50px; padding:8px 15px !important;'>Send Email</a></div></p>  <br /> <p style='font-size: 8pt; padding: 5px; background: #ffffa8; margin-top:-5px;'><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>"
-                         })
-
-               
-
-         
+$(document).delegate('#Savebutton1, #Savebutton2', 'click', function (event) {
+       event.preventDefault();
+       ShowSavedSurveyDialog();
 });
 
+function ShowExitConfirmation(message) {
+       MobileDialogs.show({
+           title: 'Exit Record',
+           message: message,
+           buttons: [
+               { label: 'Save', onClick: SaveForm },
+               { label: "Don't Save", onClick: ExitSurvey },
+               { label: 'Cancel', autofocus: true }
+           ]
+       });
+}
 
-
-    $(document).delegate('#close', 'click', function () {
-        CCE_HasFormValuesChanged();
-        if ($('#FormHasChanged').val() == 'True') {
-            $(this).simpledialog2({
-                'mode': 'blank',
-                // 'prompt': false,
-                'forceInput': false,
-                'headerText': 'Exit Record',
-                'headerClose': true,
-                'themeDialog': "b",
-                //'useModal': true,
-                //'buttons': {
-                //    'OK': {
-                //        click: function () {
-                //            $('#dialogoutput').text('OK');
-                //            alert(test);
-                //        }
-                //    }
-
-                //},
-
-
-                'blankContent': "<div id=\"exitdialog\" title=\"Exit Record\" ><p style=\"font-size:1.20em; font-weight:400;\">Do you want to save the record before exiting?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a  onclick=\"SaveForm();\"  class='login'  style='width:50px; padding:4px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Save</a>        <a class='login' onclick ='ExitSurvey();'  style='width:50px; padding:4px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'  id='simpleclose' >Don't Save</a> <a class='login'   style='width:50px; padding:4px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' >Cancel</a></div></p>"
-        })
-    } else {
-        //        var homePageUrl = '@Url.Action("Index", "Home")' + '/' + '@Model.Form.SurveyInfo.SurveyId';
-        //        window.location.href = homePageUrl;
-        ExitSurvey();
-
-    }
+$(document).delegate('#close', 'click', function () {
+       CCE_HasFormValuesChanged();
+       if ($('#FormHasChanged').val() == 'True') {
+           ShowExitConfirmation('Do you want to save the record before exiting?');
+       } else {
+           ExitSurvey();
+       }
 });
 
 $(document).delegate('#close1', 'click', function () {
-
-    CCE_HasFormValuesChanged();
-    if ($('#FormHasChanged').val() == 'True') {
-        $(this).simpledialog2({
-            'mode': 'blank',
-           // 'prompt': false,
-            'forceInput': false,
-            'headerText': 'Exit Record',
-            'headerClose': true,
-            'themeDialog': "b",
-
-            //'useModal': true,
-            //'buttons': {
-            //    'OK': {
-            //        click: function () {
-            //            $('#dialogoutput').text('OK');
-            //            alert(test);
-            //        }
-            //    }
-
-            //},
-
-
-            'blankContent': "<div id=\"exitdialog\" title=\"Exit Record\" ><p style=\"font-size:1.20em; font-weight:400;\">Do you want to update the record before exiting?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a onclick=\"SaveForm();\"  class='login'  style='width:50px; padding:4px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Save</a>        <a class='login' onclick ='ExitSurvey();'    style='width:50px; padding:4px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' >Don't Save</a> <a class='login'   style='width:50px; padding:4px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' >Cancel</a></div></p>"
-        })
-    } else {
-        //        var homePageUrl = '@Url.Action("Index", "Home")' + '/' + '@Model.Form.SurveyInfo.SurveyId';
-        //        window.location.href = homePageUrl;
-        ExitSurvey();
-    }
-});  
+       CCE_HasFormValuesChanged();
+       if ($('#FormHasChanged').val() == 'True') {
+           ShowExitConfirmation('Do you want to update the record before exiting?');
+       } else {
+           ExitSurvey();
+       }
+});
 
 function CloseDialog() {
-
-
-    $(this).dialog("close");
-
+       MobileDialogs.close();
 }
 
 
@@ -947,6 +834,30 @@ function SetCodes_Val(obj,SurveyId ,TableName)
 
  </div>
 }<!--EndForm-->
+<div id="savedSurveyDialogData"
+          data-survey-name="@Model.Form.SurveyInfo.SurveyName"
+          data-passcode="@Model.Form.PassCode"
+          hidden="hidden"></div>
+<template id="savedSurveyDialogTemplate">
+         <div>
+             <p>Please copy and save the Survey Link and Pass Code to return to the survey later.</p>
+             <p>
+                 <label for="url">Survey Link:</label><br />
+                 <textarea id="url" rows="2" readonly="readonly"></textarea>
+             </p>
+             <p><strong>Pass Code:</strong> <span id="spPassCode"></span></p>
+             <hr />
+             <p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p>
+             <p>
+                 <label for="Subject">Email Subject:</label><br />
+                 <textarea id="Subject" rows="2"></textarea>
+             </p>
+             <p><label for="email">Email:</label> <input id="email" type="email" /></p>
+             <p><label for="confirmemail">Confirm Email:</label> <input id="confirmemail" type="email" /></p>
+             <p><button id="sendSurveyEmail" class="epi-mobile-dialog-button" type="button">Send Email</button></p>
+             <p><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>
+         </div>
+</template>
 </div><!--End Conten tDiv-->
 
    <div id="RelateNavigation" title="View Related Records" >
