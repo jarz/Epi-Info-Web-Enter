@@ -1,6 +1,6 @@
 'use strict';
 
-const { test, expect, signIn, openResponses, responseRows, recordAxe, recordScreenshot } = require('../support');
+const { test, expect, signIn, openResponses, responseRows, recordAxe, recordScreenshot, isMobileLayout } = require('../support');
 
 async function countText(page) {
     return (await page.locator('#NumberOfRecords').innerText()).replace(/\s+/g, ' ').trim();
@@ -160,6 +160,7 @@ test.describe('home', () => {
     });
 
     test('mobile form list opens responses @mobile', async ({ page, app, credentials, fixtures, record }, testInfo) => {
+        test.skip(!isMobileLayout(testInfo), 'mobile response navigation requires a mobile project');
         await signIn(page, app, credentials.admin);
         const kitchenSink = page.locator(`button[data-formid="${fixtures.kitchenSinkId}"]`);
         await expect(kitchenSink).toBeVisible();

@@ -3,7 +3,8 @@ param(
     # Current runs the suite against this checkout; Baseline against -BaselineRef; Both runs both and compares them.
     [ValidateSet('Current', 'Baseline', 'Both')]
     [string]$Target = 'Both',
-    [string]$BaselineRef = 'fab697e',
+    # Keep the differential baseline on the accepted product state; package comparison still uses fab697e.
+    [string]$BaselineRef = '9fc7a9d',
     # Reuse an existing current build: the msbuild OutDir that contains _PublishedWebsites (for example
     # artifacts\validation\webenter-razor-<id>\out). When omitted, Test-WebEnterViewPackage.ps1 builds one.
     [string]$CurrentOutDirectory,

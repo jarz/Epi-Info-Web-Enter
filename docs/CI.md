@@ -8,7 +8,10 @@ repository; it does not check out or pin Epi-Info-Workspace.
 The [exhaustive regression workflow](../.github/workflows/exhaustive-web.yml)
 runs nightly and by manual dispatch. It executes baseline/current differential
 comparisons in three shards (edge, mobile, desktop engines) using
-`eng\Invoke-WebEnterExhaustiveSuite.ps1 -Target Both`. Each shard publishes
+`eng\Invoke-WebEnterExhaustiveSuite.ps1 -Target Both`. The suite is pinned to
+the accepted product state at `9fc7a9d`; update that pin only when intentionally
+accepting a new regression baseline. This is separate from the published-package
+comparison, which remains pinned to `fab697e`. Each shard publishes
 sanitized reports, recordings, screenshots, response snapshots, server-error
 captures, and commit metadata. Comparisons for a test are skipped unless that
 test passed in both runs; the aggregate database snapshot is skipped when
