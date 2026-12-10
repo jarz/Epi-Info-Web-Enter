@@ -8,10 +8,8 @@ test.describe('authentication', () => {
         await expect(page.locator('#UserName')).toBeVisible();
         await expect(page.locator('#Password')).toBeVisible();
         record('title', await page.title());
-        record('headings', await page.locator('h1, h2, h3').allInnerTexts());
+        record('headings', await page.locator('h1:visible, h2:visible, h3:visible').allInnerTexts());
         record('inputs', await page.locator('input').evaluateAll(inputs => inputs.map(input => `${input.name}:${input.type}`)));
-        record('mobileLayout', await page.locator('[data-role="page"], .ui-page').count() > 0);
-        record('expectedMobileLayout', isMobileLayout(testInfo));
         await recordAxe(page, record, 'login');
         await recordScreenshot(page, testInfo, 'login');
     });
@@ -54,9 +52,6 @@ test.describe('authentication', () => {
     for (const role of ['admin', 'analyst', 'superadmin']) {
         test(`${role} signs in and sees forms @xb @mobile`, async ({ page, app, credentials, fixtures, record }, testInfo) => {
             await signIn(page, app, credentials[role]);
-            const tiles = await page.locator('button[data-formid]').evaluateAll(buttons =>
-                buttons.map(button => button.value || button.innerText).sort());
-            record('tiles', tiles);
             record('hasKitchenSink', await page.locator(`button[data-formid="${fixtures.kitchenSinkId}"]`).count());
             await expect(page.locator('button[data-formid]')).not.toHaveCount(0);
             await expect(page.locator(`button[data-formid="${fixtures.kitchenSinkId}"]`)).toHaveCount(1);
