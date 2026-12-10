@@ -72,6 +72,7 @@ namespace SyntheticWebProbe
 
             string thumbprint = ConfigurationManager.AppSettings["SyntheticCertificateThumbprint"];
             int port = int.Parse(ConfigurationManager.AppSettings["SyntheticHttpsPort"]);
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             ServicePointManager.ServerCertificateValidationCallback =
                 delegate(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors errors)
                 {
