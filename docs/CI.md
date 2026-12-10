@@ -5,6 +5,13 @@ pushes, pull requests, and manual dispatch. The workflow and Web Enter-specific
 build, test, packaging, browser, and hosted-probe tooling live in this
 repository; it does not check out or pin Epi-Info-Workspace.
 
+The [exhaustive regression workflow](../.github/workflows/exhaustive-web.yml)
+runs nightly and by manual dispatch. It executes baseline/current differential
+comparisons in three shards (edge, mobile, desktop engines) using
+`eng\Invoke-WebEnterExhaustiveSuite.ps1 -Target Both`. Each shard publishes
+only sanitized artifacts (`differential-report.json`, `report.json`, and
+commit metadata), and the workflow keeps read-only repository permissions.
+
 ## Runner requirements
 
 The hosted job uses `windows-2022` with Visual Studio Build Tools and its web
@@ -69,3 +76,40 @@ $wcf = Join-Path (Split-Path $site -Parent) 'Epi.Web.WCF.SurveyHost'
 
 The Workspace build guide documents the separate validation lanes for Survey
 API and Web Survey.
+
+## Exhaustive differential suite
+
+The exhaustive suite lives in `eng\browser-tests\exhaustive` and captures:
+
+- per-test recordings (`recordings\**\*.json`)
+- accessibility checkpoint summaries (`axe:*` checkpoints)
+- full-page screenshots (`screens\**\*.png`)
+- stored response XML snapshots (`db-snapshot.json`)
+- server-side exception mail captures (`server-errors\**\*.txt`)
+
+When `-Target Both` is used, `eng\Invoke-WebEnterExhaustiveSuite.ps1` runs
+`compare-differential.js`, which fails on:
+
+- recording checkpoint changes (excluding `axe:*` and `problems`)
+- new/increased axe violations versus baseline
+- new browser/server problems versus baseline
+- screenshot pixel deltas
+- database snapshot differences
+
+Expected (intentional) differences must be listed in
+`eng\browser-tests\exhaustive\expected-differences.json`.
+
+Local run:
+
+```powershell
+Push-Location .\eng\browser-tests
+npm ci --ignore-scripts
+Pop-Location
+.\eng\Invoke-WebEnterExhaustiveSuite.ps1 -Target Both -ResultsDirectory artifacts\tests\exhaustive\local
+```
+
+Published package baseline/current crawl:
+
+```powershell
+.\eng\Compare-WebEnterPublishedPackage.ps1 -BaselineRef fab697e -CurrentOutDirectory <out-dir>
+```

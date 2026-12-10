@@ -9,7 +9,15 @@ param(
 
     [string]$BinaryDirectory,
     [string]$PublishedMvcDirectory,
-    [string]$PublishedWcfDirectory
+    [string]$PublishedWcfDirectory,
+
+    # Optional PowerShell script run against the live Web Enter environment before teardown. It receives
+    # -Environment with the base URL, fixture IDs, synthetic credentials, ADO connection string, and mail pickup path.
+    [string]$SuiteScript,
+    [switch]$SkipBrowserProbe,
+    # Host the environment without the WCF, MVC, view, forms, and browser assertions. Used to host an older
+    # differential baseline that predates fixes those assertions guard.
+    [switch]$EnvironmentOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -76,6 +84,36 @@ if ($isEnter) {
     }
 }
 if (-not $localDb) { throw 'SQL Server LocalDB is required.' }
+if ($SuiteScript) {
+    if (-not $isEnter) { throw '-SuiteScript is supported only for WebEnter.' }
+    $SuiteScript = (Resolve-Path -LiteralPath $SuiteScript).ProviderPath
+}
+
+function Set-SuiteMailPickup([System.Xml.XmlDocument]$document, [string]$directory) {
+    $configuration = $document.DocumentElement
+    $net = $configuration.SelectSingleNode('system.net')
+    if (-not $net) { $net = $configuration.AppendChild($document.CreateElement('system.net')) }
+    $mail = $net.SelectSingleNode('mailSettings')
+    if ($mail) { [void]$net.RemoveChild($mail) }
+    $mail = $net.AppendChild($document.CreateElement('mailSettings'))
+    $smtp = $mail.AppendChild($document.CreateElement('smtp'))
+    $smtp.SetAttribute('deliveryMethod', 'SpecifiedPickupDirectory')
+    $smtp.SetAttribute('from', 'synthetic-sender@example.test')
+    $pickup = $smtp.AppendChild($document.CreateElement('specifiedPickupDirectory'))
+    $pickup.SetAttribute('pickupDirectoryLocation', $directory)
+    $appSettings = $document.SelectSingleNode('/configuration/appSettings')
+    # ExceptionMessage.SendLogMessage mails every logged server exception; the exhaustive suite reads them back.
+    foreach ($pair in @(@('EMAIL_FROM', 'synthetic-sender@example.test'), @('SMTP_HOST', 'localhost'),
+        @('LOGGING_SEND_EMAIL_NOTIFICATION', 'true'), @('LOGGING_ADMIN_EMAIL_ADDRESS', 'exception-log@example.test'),
+        @('LOGGING_EMAIL_SUBJECT', 'Web Enter exception'))) {
+        $setting = $appSettings.SelectSingleNode("add[@key='$($pair[0])']")
+        if (-not $setting) {
+            $setting = $appSettings.AppendChild($document.CreateElement('add'))
+            $setting.SetAttribute('key', $pair[0])
+        }
+        $setting.SetAttribute('value', $pair[1])
+    }
+}
 $vs = & $vswhere -latest -products '*' -property installationPath
 if ($LASTEXITCODE -ne 0 -or -not $vs) { throw 'Visual Studio Build Tools were not found.' }
 $compiler = Join-Path $vs 'MSBuild\Current\Bin\Roslyn\csc.exe'
@@ -107,6 +145,7 @@ $siteBin = Join-Path $site 'bin'
 $mvcSite = Join-Path $work 'mvc'
 $mvcBin = Join-Path $mvcSite 'bin'
 $integratedSite = Join-Path $work 'integrated'
+$mailPickup = Join-Path $work 'mail'
 $process = $null
 $instance = $null
 $database = $null
@@ -510,6 +549,10 @@ VALUES
         }
         finally { $connection.Dispose() }
     }
+    if ($SuiteScript) {
+        New-Item -ItemType Directory -Path $mailPickup -Force | Out-Null
+        Set-SuiteMailPickup $config $mailPickup
+    }
     $config.Save((Join-Path $site 'Web.config'))
 
     $client = Join-Path $work 'WebWcfClientProbe.exe'
@@ -643,6 +686,7 @@ VALUES
     $endpoint.SetAttribute('contract', "DataServiceClient.$serviceContract")
     $endpoint.SetAttribute('name', 'SyntheticDataService')
     [void]$clientElement.AppendChild($endpoint)
+    if ($SuiteScript) { Set-SuiteMailPickup $mvcDocument $mailPickup }
     $mvcDocument.Save((Join-Path $mvcSite 'Web.config'))
     Copy-Item -LiteralPath $mvcSite -Destination $integratedSite -Recurse
     $integratedConfig = New-Object System.Xml.XmlDocument
@@ -749,10 +793,13 @@ public static class $pinName {
     Write-Output "PASS: hosted $Product WCF rejects HTTP with a valid key (status $($httpResult.Status))"
 
     $env:EPI_SYNTHETIC_WCF_KEY = $sharedKey
-    & $client $surveyId $responseId $thumbprint $HttpsPort.ToString()
-    if ($LASTEXITCODE -ne 0) { throw "$Product WCF client probe failed ($LASTEXITCODE)." }
+    if (-not $EnvironmentOnly) {
+        & $client $surveyId $responseId $thumbprint $HttpsPort.ToString()
+        if ($LASTEXITCODE -ne 0) { throw "$Product WCF client probe failed ($LASTEXITCODE)." }
+    }
 
-    foreach ($mode in @(@('mvc', 'external'), @('integrated', 'integrated'))) {
+    $mvcModes = if ($EnvironmentOnly) { @() } else { @(@('mvc', 'external'), @('integrated', 'integrated')) }
+    foreach ($mode in $mvcModes) {
         $mvcRequest = [Net.HttpWebRequest]::Create("http://localhost:$httpPort/$($mode[0])/SyntheticWcfProbe/Check?surveyId=$surveyId&responseId=$responseId")
         $mvcRequest.Proxy = $null
         $mvcRequest.UserAgent = 'SyntheticIntegrationProbe'
@@ -802,6 +849,7 @@ public static class $pinName {
         [pscustomobject]@{ Path = '/integrated/SyntheticHome'; Agent = 'SyntheticIntegrationProbe'; Marker = 'Epi Info Web Survey' }
     }
     $viewName = if ($isEnter) { 'login' } else { 'home' }
+    if ($EnvironmentOnly) { $viewTargets = @() }
     foreach ($viewTarget in $viewTargets) {
         $viewRequest = [Net.HttpWebRequest]::Create("http://localhost:$httpPort$($viewTarget.Path)")
         $viewRequest.Proxy = $null
@@ -1230,7 +1278,8 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
             }
         }
 
-        foreach ($appPath in '/mvc', '/integrated') {
+        $formsApps = if ($EnvironmentOnly) { @() } else { @('/mvc', '/integrated') }
+        foreach ($appPath in $formsApps) {
             foreach ($valid in $false, $true) {
                 $cookies = New-Object Net.CookieContainer
                 $login = [Net.HttpWebRequest]::Create("http://localhost:$httpPort$appPath/Login/Index")
@@ -1295,13 +1344,16 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
         $env:EPI_SYNTHETIC_WEBENTER_USER = $syntheticUser
         $env:EPI_SYNTHETIC_WEBENTER_PASSWORD = $syntheticPassword
         try {
-            try {
-                $ErrorActionPreference = 'Continue'
-                $browserOutput = @(& $nodeCommand.Source $enterBrowserProbe "http://localhost:$httpPort" $surveyId $reportId 2>&1)
-                $browserExitCode = $LASTEXITCODE
+            $browserExitCode = 0
+            if (-not $SkipBrowserProbe -and -not $EnvironmentOnly) {
+                try {
+                    $ErrorActionPreference = 'Continue'
+                    $browserOutput = @(& $nodeCommand.Source $enterBrowserProbe "http://localhost:$httpPort" $surveyId $reportId 2>&1)
+                    $browserExitCode = $LASTEXITCODE
+                }
+                finally { $ErrorActionPreference = 'Stop' }
+                $browserOutput | ForEach-Object { Write-Output $_ }
             }
-            finally { $ErrorActionPreference = 'Stop' }
-            $browserOutput | ForEach-Object { Write-Output $_ }
         }
         finally {
             Remove-Item Env:EPI_SYNTHETIC_WEBENTER_USER -ErrorAction SilentlyContinue
@@ -1309,6 +1361,29 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
         }
         if ($browserExitCode -ne 0) {
             throw "Web Enter hosted Playwright probe failed ($browserExitCode)."
+        }
+
+        if ($SuiteScript) {
+            $suiteEnvironment = [pscustomobject]@{
+                BaseUrl = "http://localhost:$httpPort"
+                HttpsPort = $HttpsPort
+                SurveyId = $surveyId
+                ResponseId = $responseId
+                ReportId = [string]$reportId
+                RelatedChildId = [string]$relatedChildId
+                UserName = $syntheticUser
+                Password = $syntheticPassword
+                PasswordSalt = $passwordSalt
+                AdoConnectionString = $ado
+                MailPickupDirectory = $mailPickup
+                WorkDirectory = $work
+                BinaryDirectory = $bin
+                MvcSite = $mvcSite
+                IntegratedSite = $integratedSite
+                ServiceSite = $site
+            }
+            & $SuiteScript -Environment $suiteEnvironment
+            Write-Output "PASS: Web Enter suite script completed: $SuiteScript"
         }
     }
 

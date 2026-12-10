@@ -45,7 +45,7 @@ $timestamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
 # Every discovered test must run; a drop in this count means tests were silently lost.
 # 81 controller/helper/form tests + 62 key/configuration/security tests + 24 synthetic login controller cases
 # + one isolated Publisher authorization test.
-$expectedTotal = 168
+$expectedTotal = 172
 
 foreach ($path in @($solution, $project)) {
     if (-not (Test-Path $path)) { throw "Required Web Enter test input does not exist: $path" }
