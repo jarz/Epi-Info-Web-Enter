@@ -7,16 +7,22 @@ async function countText(page) {
 }
 
 test.describe('home', () => {
-    test('forms list filters @xb', async ({ page, app, credentials, record }) => {
-        await signIn(page, app, credentials.admin);
-        const tiles = async () => page.locator('#left button[data-formid]').evaluateAll(buttons =>
-            buttons.map(button => `${button.innerText.trim()} [${button.className}]`).sort());
-        record('organizations', await page.locator('#dropdown-2 option').allInnerTexts());
+    test('forms list filters @xb', async ({ page, app, credentials, fixtures, record }) => {
+        await signIn(page, app, credentials.analyst);
         record('filters', await page.locator('#dropdown-1 option').allInnerTexts());
+        const kitchenSink = page.locator(`#left button[data-formid="${fixtures.kitchenSinkId}"]`);
+        const visibleForms = page.locator('#left button[data-formid]:visible');
+        const expectedCounts = { 1: 0, 2: 1, 4: 0, 3: 1 };
         for (const option of ['1', '2', '4', '3']) {
             await page.locator('#dropdown-1').selectOption(option);
-            await page.waitForLoadState('networkidle');
-            record(`tiles:${option}`, await tiles());
+            const expectedCount = expectedCounts[option];
+            await expect(visibleForms).toHaveCount(expectedCount);
+            if (expectedCount) {
+                await expect(kitchenSink).toBeVisible();
+            } else {
+                await expect(kitchenSink).toBeHidden();
+            }
+            record(`visibleFormCount:${option}`, await visibleForms.count());
         }
         record('legend', await page.locator('#rightlegend').innerText());
     });
