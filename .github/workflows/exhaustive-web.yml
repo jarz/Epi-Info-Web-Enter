@@ -26,6 +26,23 @@ jobs:
       - name: Check out the Web Enter revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: Epi-Info-Web-Enter
+          persist-credentials: false
+
+      - name: Check out the database schema
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jarz/Epi-Info-Database-Web
+          ref: fe5c2de9b7aec7d63b353d8aafa10af2330f627c
+          path: Epi-Info-Database-Web
+          persist-credentials: false
+
+      - name: Check out the Survey API fixture dependency
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jarz/Epi-Info-Survey-API
+          ref: 8e513d42b5a32a633f9af9b541ebc28cbb19f15f
+          path: Epi-Info-Survey-API
           persist-credentials: false
 
       - name: Set up Node
@@ -35,13 +52,23 @@ jobs:
 
       - name: Restore browser test dependencies
         shell: powershell
-        working-directory: eng\browser-tests
+        working-directory: Epi-Info-Web-Enter\eng\browser-tests
         run: |
           npm ci --ignore-scripts
           if ($LASTEXITCODE -ne 0) { throw 'Browser test dependency restore failed.' }
 
+      - name: Prepare .NET build dependencies
+        shell: powershell
+        working-directory: Epi-Info-Web-Enter
+        run: |
+          .\eng\Initialize-Build.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Build dependency initialization failed.' }
+          .\eng\Invoke-Build.ps1 -Repository @('SurveyApi', 'Database', 'WebEnter') -Configuration Release -Rebuild -Root $env:GITHUB_WORKSPACE -OutputDirectory artifacts\build
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency and current Web Enter build failed.' }
+
       - name: Run exhaustive baseline/current differential suite (${{ matrix.shard.name }})
         shell: powershell
+        working-directory: Epi-Info-Web-Enter
         env:
           EPI_EXHAUSTIVE_PROJECTS: ${{ matrix.shard.projects }}
         run: |
