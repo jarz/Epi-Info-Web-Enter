@@ -238,7 +238,7 @@ SELECT @user, OrganizationId, (SELECT RoleId FROM dbo.Role WHERE RoleValue = @ro
 IF @assign IS NOT NULL INSERT dbo.SurveyMetaDataUser (FormId, UserId) VALUES (@assign, @user);
 '@ @{
         '@name' = $spec[1]; '@last' = $spec[0]; '@hash' = $hash; '@role' = $spec[2]; '@survey' = [guid]$Environment.SurveyId
-        '@assign' = $(if ($spec[0] -eq 'analyst') { $kitchenSinkId } else { $null })
+        '@assign' = $(if ($spec[0] -in @('analyst', 'superadmin')) { $kitchenSinkId } else { $null })
     } | Out-Null
     $users[$spec[0]] = [pscustomobject]@{ UserName = $spec[1]; Password = $password }
 }

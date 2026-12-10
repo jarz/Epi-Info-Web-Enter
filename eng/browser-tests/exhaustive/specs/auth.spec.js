@@ -58,6 +58,17 @@ test.describe('authentication', () => {
                 buttons.map(button => button.value || button.innerText).sort());
             record('tiles', tiles);
             record('hasKitchenSink', await page.locator(`button[data-formid="${fixtures.kitchenSinkId}"]`).count());
+            await expect(page.locator('button[data-formid]')).not.toHaveCount(0);
+            await expect(page.locator(`button[data-formid="${fixtures.kitchenSinkId}"]`)).toHaveCount(1);
+            if (isMobileLayout(testInfo)) {
+                await expect(page.locator('body.native-mobile')).toHaveCount(1);
+                const widths = await page.evaluate(() => ({
+                    document: document.documentElement.scrollWidth,
+                    viewport: document.documentElement.clientWidth
+                }));
+                record('mobileDocumentWidth', widths);
+                expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+            }
             record('links', await page.locator('a:visible').evaluateAll(links =>
                 links.map(link => `${link.innerText.trim()} -> ${new URL(link.href, location.href).pathname}`).filter(Boolean).sort()));
             if (role === 'admin') {
