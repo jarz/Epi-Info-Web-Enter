@@ -57,6 +57,8 @@ jobs:
         run: |
           npm ci --ignore-scripts
           if ($LASTEXITCODE -ne 0) { throw 'Browser test dependency restore failed.' }
+          npx playwright install firefox webkit
+          if ($LASTEXITCODE -ne 0) { throw 'Playwright browser installation failed.' }
 
       - name: Prepare .NET build dependencies
         shell: powershell
