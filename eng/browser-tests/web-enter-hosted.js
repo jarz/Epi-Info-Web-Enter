@@ -6,12 +6,12 @@ const { chromium } = require('playwright');
 const [baseUrl, surveyId, reportId] = process.argv.slice(2);
 const username = process.env.EPI_SYNTHETIC_WEBENTER_USER;
 const password = process.env.EPI_SYNTHETIC_WEBENTER_PASSWORD;
-const appUrl = `${baseUrl}/integrated`;
 
 assert.ok(baseUrl && surveyId && reportId, 'Usage: node web-enter-hosted.js <base-url> <survey-id> <report-id>');
 assert.ok(username && password, 'Synthetic Web Enter login credentials are required.');
 
-async function main() {
+async function main(appPath) {
+    const appUrl = `${baseUrl}/${appPath}`;
     const browser = await chromium.launch({ channel: 'msedge', headless: true });
     const errors = [];
     const warnings = [];
@@ -144,6 +144,9 @@ async function main() {
             'The response answer must survive the real save-and-render cycle.');
         assert.ok(await desktop.locator('#successContent').innerText().then(text => text.includes('saved')),
             'The real page must report that the response was saved.');
+        await desktop.reload({ waitUntil: 'domcontentloaded' });
+        assert.equal(await answer.inputValue(), 'Hosted Playwright saved answer',
+            'The saved answer must survive a fresh request, not just the save response.');
 
         stage = 'checking unsaved-exit confirmation';
         await answer.fill('Hosted Playwright unsaved answer');
@@ -289,16 +292,20 @@ async function main() {
 
         assert.deepEqual(errors, [], 'Real Web Enter pages must run without browser errors.');
         assert.deepEqual(warnings, [], 'Real Web Enter pages must not report jQuery Migrate deprecations.');
-        console.log('PASS: hosted Web Enter Playwright covered sign-in, forms, desktop/mobile surveys, save/unsaved/email flows and Report.');
+        console.log(`PASS: hosted Web Enter /${appPath} Playwright covered sign-in, forms, desktop/mobile surveys, save/reload/unsaved/email flows and Report.`);
     } catch (error) {
-        console.error(`Hosted Web Enter Playwright failed during ${stage}.`);
+        console.error(`Hosted Web Enter /${appPath} Playwright failed during ${stage}.`);
         throw error;
     } finally {
         await browser.close();
     }
 }
 
-main().catch(error => {
+async function run() {
+    for (const appPath of ['mvc', 'integrated']) await main(appPath);
+}
+
+run().catch(error => {
     console.error(error);
     process.exitCode = 1;
 });

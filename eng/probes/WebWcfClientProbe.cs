@@ -46,6 +46,20 @@ internal static class WebWcfClientProbe
                     throw new InvalidOperationException("The seeded response was not found.");
                 if (client.HasResponse(args[0], Guid.NewGuid().ToString()))
                     throw new InvalidOperationException("An unknown response was reported as present.");
+#if WEB_ENTER
+                var missingUser = new Epi.Web.Enter.Common.Message.FormsInfoRequest();
+                missingUser.Criteria.UserId = int.MaxValue;
+                try
+                {
+                    client.GetFormsInfo(missingUser);
+                    throw new InvalidOperationException("A failed forms lookup was returned as a successful list.");
+                }
+                catch (FaultException<Epi.Web.Enter.Common.Exception.CustomFaultException> error)
+                {
+                    if (string.IsNullOrEmpty(error.Detail.CustomMessage)) throw;
+                }
+                Console.WriteLine("PASS: hosted WCF surfaces a failed forms lookup as a typed fault");
+#endif
                 client.Close();
             }
             finally

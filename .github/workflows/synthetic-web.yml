@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jarz/Epi-Info-Database-Web
-          ref: bdfe8ae2556ca03d07d896254aaf97410ddebf19
+          ref: fe5c2de9b7aec7d63b353d8aafa10af2330f627c
           path: Epi-Info-Database-Web
           persist-credentials: false
           clean: false
@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jarz/Epi-Info-Survey-API
-          ref: b1466aa4d4c4c4cb0b8316860091e80ddbc86073
+          ref: 8e513d42b5a32a633f9af9b541ebc28cbb19f15f
           path: Epi-Info-Survey-API
           persist-credentials: false
           clean: false

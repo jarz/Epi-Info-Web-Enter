@@ -515,7 +515,9 @@ VALUES
     $client = Join-Path $work 'WebWcfClientProbe.exe'
     Copy-Item -Path (Join-Path $bin '*.dll') -Destination $work
     $compilerArguments = @('/nologo', '/target:exe', "/out:$client", '/reference:System.dll', '/reference:System.Core.dll', '/reference:System.ServiceModel.dll', "/reference:$(Join-Path $work 'Epi.Web.MVC.dll')")
-    if ($isEnter) { $compilerArguments += '/define:WEB_ENTER' }
+    if ($isEnter) {
+        $compilerArguments += @('/define:WEB_ENTER', "/reference:$(Join-Path $work $commonAssembly)")
+    }
     & $compiler @compilerArguments $probeSource
     if ($LASTEXITCODE -ne 0) { throw "Could not compile the $Product WCF client probe." }
     $clientConfig = @"

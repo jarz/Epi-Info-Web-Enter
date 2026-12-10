@@ -163,14 +163,7 @@ namespace Epi.Web.MVC.Repositories
 
             public FormsInfoResponse GetFormsInfoList(FormsInfoRequest fRequest)
             {
-
-                //SurveyInfoResponse GetSurveyInfo(SurveyInfoRequest pRequest)
-                //throw new NotImplementedException();
-                fRequest.Criteria.UserId = 2;//Hard coded user for now
-                FormsInfoResponse result;
-                result = (FormsInfoResponse)_iDataService.GetFormsInfo(fRequest);
-                return result;
-
+                return _iDataService.GetFormsInfo(fRequest);
             }
 
 

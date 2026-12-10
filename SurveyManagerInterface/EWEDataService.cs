@@ -106,7 +106,6 @@ namespace Epi.Web.WCF.SurveyService
             try
             {
                 List<FormInfoBO> FormInfoBOList = implementation.GetFormsInfo(pRequest.Criteria.UserId, pRequest.Criteria.CurrentOrgId);
-                //  result.SurveyInfoList = FormInfoBOList;
 
                 foreach (FormInfoBO item in FormInfoBOList)
                 {
@@ -117,7 +116,12 @@ namespace Epi.Web.WCF.SurveyService
             }
             catch (Exception ex)
             {
-
+                CustomFaultException customFaultException = new CustomFaultException();
+                customFaultException.CustomMessage = ex.Message;
+                customFaultException.Source = ex.Source;
+                customFaultException.StackTrace = ex.StackTrace;
+                customFaultException.HelpLink = ex.HelpLink;
+                throw new FaultException<CustomFaultException>(customFaultException);
             }
             return result;
 

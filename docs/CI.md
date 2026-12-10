@@ -11,7 +11,9 @@ The hosted job uses `windows-2022` with Visual Studio Build Tools and its web
 and SQL database workloads, IIS Express, SQL Server LocalDB, Microsoft Edge,
 Node.js 22.23.5, and npm 10.9.9. It checks out Web Enter plus pinned
 Database-Web and Survey API revisions as schema and fixture inputs. Keep those
-cross-repository revisions in sync with compatible product changes.
+cross-repository revisions in sync with compatible product changes. The hosted
+Report fixture requires the `SurveyReportsInfo` and `SurveyReports` tables in
+the pinned database model; local validation must use the same pinned inputs.
 
 ## Validation performed
 
@@ -22,6 +24,12 @@ the 168-test Web Enter unit baseline, and checks the published package and
 precompiled Razor views. It then runs offline Edge smokes against the published
 Report, desktop, and mobile layouts, followed by synthetic WCF/MVC validation
 using an isolated LocalDB database and temporary HTTPS certificate.
+The configuration guard checks both MVC and external WCF host settings.
+Hosted Playwright runs the same sign-in, forms list, desktop save/reload,
+unsaved-change and email-validation dialogs, related-record navigation,
+mobile survey, and Report checks in both external (`/mvc`) and integrated
+(`/integrated`) service modes. A failed WCF forms lookup must return a typed
+fault rather than a successful empty list.
 
 The workflow also restores and tests the Report frontend assets. It uses
 read-only repository permissions and uploads no generated configuration,
@@ -39,6 +47,7 @@ SqlPackage, IIS Express, Edge, and Node.js available:
 .\eng\Invoke-Build.ps1 -Repository @('SurveyApi','Database','WebEnter') -Configuration Release -Rebuild
 .\eng\Invoke-WebEnterTestBaseline.ps1
 $site = .\eng\Test-WebEnterViewPackage.ps1 -IncludeWcf
+.\eng\tests\Test-WebEnterConfigTemplate.ps1
 Push-Location .\eng\browser-tests
 npm ci --ignore-scripts
 Pop-Location
@@ -48,5 +57,15 @@ node .\eng\browser-tests\web-enter-mobile-smoke.js $site
 ```
 
 The full hosted validation wrapper intentionally refuses to run outside a
-GitHub-hosted Windows runner. The Workspace build guide documents the separate
-validation lanes for Survey API and Web Survey.
+GitHub-hosted Windows runner. Locally, with an existing IIS Express development
+certificate bound to an unused HTTPS port (44300 by default), run the same
+product probe without creating or replacing machine-wide certificate bindings:
+
+```powershell
+$wcf = Join-Path (Split-Path $site -Parent) 'Epi.Web.WCF.SurveyHost'
+.\eng\Invoke-WebHostedWcfProbe.ps1 -Product WebEnter -HttpsPort 44300 `
+    -PublishedMvcDirectory $site -PublishedWcfDirectory $wcf
+```
+
+The Workspace build guide documents the separate validation lanes for Survey
+API and Web Survey.
