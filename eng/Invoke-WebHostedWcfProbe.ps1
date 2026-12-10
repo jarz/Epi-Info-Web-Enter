@@ -775,16 +775,28 @@ public static class $pinName {
 
     $deadline = [DateTime]::UtcNow.AddSeconds(35)
     $result = $null
+    $lastServiceUnavailable = $null
+    $lastWebException = $null
     do {
         if ($process.HasExited) { throw "IIS Express exited; see $stdout and $stderr." }
         try { $result = Invoke-Soap "https://localhost:$HttpsPort/$serviceFile" $soap }
-        catch [Net.WebException] { if ([DateTime]::UtcNow -ge $deadline) { throw } }
-        if ($result -and $result.Status -eq 503 -and [DateTime]::UtcNow -lt $deadline) { $result = $null }
+        catch [Net.WebException] {
+            $lastWebException = $_.Exception.Message
+            if ([DateTime]::UtcNow -ge $deadline) { throw }
+        }
+        if ($result -and $result.Status -eq 503 -and [DateTime]::UtcNow -lt $deadline) {
+            $lastServiceUnavailable = $result
+            $result = $null
+        }
         if (-not $result) { Start-Sleep -Milliseconds 250 }
     } while (-not $result -and [DateTime]::UtcNow -lt $deadline)
     if (-not $result -or $result.Status -ne 500 -or $result.Body -notmatch 'Access denied') {
-        $title = [regex]::Match($result.Body, '<title>(.*?)</title>', 'Singleline').Groups[1].Value.Trim()
-        throw "Missing shared key did not produce the expected access-denied fault (status $($result.Status), page title: $title)."
+        $body = if ($result) { $result.Body } elseif ($lastServiceUnavailable) { $lastServiceUnavailable.Body } else { '' }
+        $status = if ($result) { $result.Status } elseif ($lastServiceUnavailable) { $lastServiceUnavailable.Status } else { 'no response' }
+        $title = [regex]::Match($body, '<title>(.*?)</title>', 'Singleline').Groups[1].Value.Trim()
+        $detail = ($body -replace '\s+', ' ').Trim()
+        if ($detail.Length -gt 300) { $detail = $detail.Substring(0, 300) }
+        throw "Missing shared key did not produce the expected access-denied fault (status $status, page title: $title, response: $detail, last transport error: $lastWebException)."
     }
     Write-Output "PASS: hosted $Product WCF rejects a missing shared key"
     $httpSoap = $soap.Replace('<s:Body>', "<s:Header><DataServiceSharedKey xmlns=`"urn:epi-info:data-service-auth`">$sharedKey</DataServiceSharedKey></s:Header><s:Body>")

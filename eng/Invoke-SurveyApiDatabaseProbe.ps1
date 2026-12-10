@@ -102,11 +102,15 @@ try {
 
     $existing = @(& SqlLocalDB.exe info)
     if ($existing -contains $instance) { throw "Refusing to reuse existing LocalDB instance $instance." }
-    & SqlLocalDB.exe create $instance
-    if ($LASTEXITCODE -ne 0) { throw 'Could not create the isolated LocalDB instance.' }
+    $createOutput = @(& SqlLocalDB.exe create $instance 2>&1)
+    $createExitCode = $LASTEXITCODE
+    if ($createOutput) { $createOutput | ForEach-Object { Write-Output $_ } }
+    if ($createExitCode -ne 0) { throw "Could not create the isolated LocalDB instance ($createExitCode)." }
     $created = $true
-    & SqlLocalDB.exe start $instance
-    if ($LASTEXITCODE -ne 0) { throw 'Could not start the isolated LocalDB instance.' }
+    $startOutput = @(& SqlLocalDB.exe start $instance 2>&1)
+    $startExitCode = $LASTEXITCODE
+    if ($startOutput) { $startOutput | ForEach-Object { Write-Output $_ } }
+    if ($startExitCode -ne 0) { throw "Could not start the isolated LocalDB instance ($startExitCode)." }
     $started = $true
     $publishLog = Join-Path $work 'publish.log'
     try {
