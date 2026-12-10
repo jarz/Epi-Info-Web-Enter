@@ -783,7 +783,7 @@ public static class $pinName {
         if ($process.HasExited) { throw "IIS Express exited; see $stdout and $stderr." }
         try { $result = Invoke-Soap "https://localhost:$HttpsPort/$serviceFile" $soap }
         catch [Net.WebException] {
-            $lastWebException = $_.Exception.Message
+            $lastWebException = $_.Exception.ToString()
             if ([DateTime]::UtcNow -ge $deadline) { throw }
         }
         if ($result -and $result.Status -eq 503 -and [DateTime]::UtcNow -lt $deadline) {
@@ -798,7 +798,15 @@ public static class $pinName {
         $title = [regex]::Match($body, '<title>(.*?)</title>', 'Singleline').Groups[1].Value.Trim()
         $detail = ($body -replace '\s+', ' ').Trim()
         if ($detail.Length -gt 300) { $detail = $detail.Substring(0, 300) }
-        throw "Missing shared key did not produce the expected access-denied fault (status $status, page title: $title, response: $detail, last transport error: $lastWebException)."
+        $transport = ($lastWebException -replace '\s+', ' ').Trim()
+        if ($transport.Length -gt 1000) { $transport = $transport.Substring(0, 1000) }
+        $serverLogs = @()
+        foreach ($log in @($stdout, $stderr)) {
+            if (Test-Path -LiteralPath $log) { $serverLogs += Get-Content -LiteralPath $log -Tail 10 }
+        }
+        $serverDetail = ($serverLogs -join ' ' -replace '\s+', ' ').Trim()
+        if ($serverDetail.Length -gt 1000) { $serverDetail = $serverDetail.Substring(0, 1000) }
+        throw "Missing shared key did not produce the expected access-denied fault (status $status, page title: $title, response: $detail, last transport error: $transport, IIS logs: $serverDetail)."
     }
     Write-Output "PASS: hosted $Product WCF rejects a missing shared key"
     $httpSoap = $soap.Replace('<s:Body>', "<s:Header><DataServiceSharedKey xmlns=`"urn:epi-info:data-service-auth`">$sharedKey</DataServiceSharedKey></s:Header><s:Body>")
