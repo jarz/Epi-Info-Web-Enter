@@ -101,12 +101,15 @@ test.describe('administration', () => {
     });
 
     test('analyst cannot open administration', async ({ page, app, credentials, record, problems }) => {
-        problems.allow(/HTTP (302|401|403|500) \/[^/]+\/Admin/i);
+        problems.allow(/HTTP (302|401|403) \/[^/]+\/Admin/i);
         await signIn(page, app, credentials.analyst);
         const response = await page.goto(app('/AdminOrganization/OrgList'), { waitUntil: 'domcontentloaded' });
         record('orgList', { status: response.status(), path: new URL(page.url()).pathname, hasTable: await page.locator('table.sortable').count() });
         const users = await page.goto(app('/AdminUser/UserList'), { waitUntil: 'domcontentloaded' });
         record('userList', { status: users.status(), path: new URL(page.url()).pathname, hasEdit: await page.locator('#UserList a', { hasText: 'Edit' }).count() });
+        expect([401, 403]).toContain(response.status());
+        expect([401, 403]).toContain(users.status());
+        await expect(page.locator('#UserList')).toHaveCount(0);
     });
 });
 

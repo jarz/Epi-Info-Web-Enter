@@ -9,8 +9,12 @@ The [exhaustive regression workflow](../.github/workflows/exhaustive-web.yml)
 runs nightly and by manual dispatch. It executes baseline/current differential
 comparisons in three shards (edge, mobile, desktop engines) using
 `eng\Invoke-WebEnterExhaustiveSuite.ps1 -Target Both`. Each shard publishes
-only sanitized artifacts (`differential-report.json`, `report.json`, and
-commit metadata), and the workflow keeps read-only repository permissions.
+sanitized reports, recordings, screenshots, response snapshots, server-error
+captures, and commit metadata. Comparisons for a test are skipped unless that
+test passed in both runs; the aggregate database snapshot is skipped when
+either run has failed tests because its changes cannot be attributed to a
+passing test. These skips are listed in `differential-report.json`. The workflow
+keeps read-only repository permissions.
 
 ## Runner requirements
 
@@ -90,11 +94,18 @@ The exhaustive suite lives in `eng\browser-tests\exhaustive` and captures:
 When `-Target Both` is used, `eng\Invoke-WebEnterExhaustiveSuite.ps1` runs
 `compare-differential.js`, which fails on:
 
-- recording checkpoint changes (excluding `axe:*` and `problems`)
+- recording checkpoint changes (excluding `axe:*`, `problems`, and
+  `knownPreexistingProblems`)
 - new/increased axe violations versus baseline
 - new browser/server problems versus baseline
 - screenshot pixel deltas
 - database snapshot differences
+
+The comparator tests run before the hosted suite. Screenshot metadata ties
+each image to its Playwright test so failed or incomplete tests are not treated
+as visual regressions. Expected problems are recorded separately from known
+pre-existing problems; explicitly allowed errors do not produce server-error
+captures.
 
 Expected (intentional) differences must be listed in
 `eng\browser-tests\exhaustive\expected-differences.json`.

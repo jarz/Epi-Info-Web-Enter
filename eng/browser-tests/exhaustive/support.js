@@ -19,8 +19,8 @@ const credentials = {
 };
 const guid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
-// Problems that also occur on the baseline build. They stay in the recordings (so the differential sees them on both
-// sides) but do not fail the current run. Each entry needs the evidence that it predates the compared commits.
+// Problems that predate the comparison baseline are recorded separately and do not fail the current run.
+// Each entry needs the evidence that it predates the compared commits.
 const knownPreexisting = [
     // Epi.DynamicForms.Core/Fields/DatePicker.cs has emitted this call since af32eae (2020); no script defines it.
     /^pageerror: ChangeDatePickerFormat is not defined$/,
@@ -89,8 +89,9 @@ const test = base.extend({
         page.on('response', response => {
             const url = new URL(response.url());
             if (response.status() >= 400 && url.pathname !== '/favicon.ico') {
-                found.push(`HTTP ${response.status()} ${url.pathname}`);
-                if (response.status() >= 500) {
+                const problem = `HTTP ${response.status()} ${url.pathname}`;
+                found.push(problem);
+                if (response.status() >= 500 && !allowed.some(pattern => pattern.test(problem))) {
                     // ASP.NET puts the exception message in <title>; keep it out of the compared recording.
                     serverErrors.push(response.text()
                         .then(body => `${response.request().method()} ${url.pathname}${url.search}: ${(body.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || body.slice(0, 300)}`)
@@ -115,8 +116,9 @@ const test = base.extend({
         for (const mail of mailFiles().filter(file => !mailBefore.has(file)).map(readMail)
             .filter(mail => mail.to.includes(exceptionMailbox))) {
             const field = name => ((mail.text.match(new RegExp(`${name}:\\s*\\n\\s*([^\\n]*)`)) || [])[1] || '').trim();
-            found.push(`server-exception: ${field('Request Method')} ${field('Request Path')}: ${field('Exception Message')}`);
-            serverErrors.push(Promise.resolve(mail.text));
+            const problem = `server-exception: ${field('Request Method')} ${field('Request Path')}: ${field('Exception Message')}`;
+            found.push(problem);
+            if (!allowed.some(pattern => pattern.test(problem))) serverErrors.push(Promise.resolve(mail.text));
         }
         const details = await Promise.all(serverErrors);
         if (details.length) {
@@ -126,7 +128,9 @@ const test = base.extend({
             fs.writeFileSync(path.join(directory, `${slug(testInfo.titlePath.slice(1).join(' '))}.txt`), details.join('\n\n'));
         }
         const unexpected = found.filter(problem => !allowed.some(pattern => pattern.test(problem)));
-        record(testInfo, 'problems', normalize(unexpected));
+        const preexisting = unexpected.filter(problem => knownPreexisting.some(pattern => pattern.test(problem)));
+        record(testInfo, 'problems', normalize(unexpected.filter(problem => !knownPreexisting.some(pattern => pattern.test(problem)))));
+        record(testInfo, 'knownPreexistingProblems', normalize(preexisting));
         if (process.env.EPI_EXHAUSTIVE_TARGET !== 'baseline') {
             expect(unexpected.filter(problem => !knownPreexisting.some(pattern => pattern.test(problem))),
                 'unexpected browser problems').toEqual([]);
@@ -241,7 +245,11 @@ async function recordScreenshot(page, testInfo, name) {
     const directory = path.join(results, 'screens', testInfo.project.name);
     fs.mkdirSync(directory, { recursive: true });
     await page.evaluate(() => document.fonts && document.fonts.ready);
-    await page.screenshot({ path: path.join(directory, `${slug(name)}.png`), fullPage: true, animations: 'disabled', caret: 'hide' });
+    const screenshotPath = path.join(directory, `${slug(name)}.png`);
+    await page.screenshot({ path: screenshotPath, fullPage: true, animations: 'disabled', caret: 'hide' });
+    fs.writeFileSync(`${screenshotPath}.json`, JSON.stringify({
+        recording: `${testInfo.project.name}/${slug(testInfo.titlePath.slice(1).join(' '))}.json`
+    }, null, 2));
 }
 
 function isMobileLayout(testInfo) {

@@ -17,11 +17,18 @@ const allowlistPath = path.join(__dirname, 'expected-differences.json');
 
 const allowlist = loadAllowlist(allowlistPath);
 const findings = [];
+const skippedComparisons = [];
+const baselineTestResults = loadTestResults(baselineDir, 'baseline');
+const currentTestResults = loadTestResults(currentDir, 'current');
 const stats = {
     recordingsCompared: 0,
+    recordingsSkipped: 0,
     screenshotsCompared: 0,
+    screenshotsSkipped: 0,
     axeCheckpointsCompared: 0,
-    problemListsCompared: 0
+    problemListsCompared: 0,
+    serverErrorsSkipped: 0,
+    dbSnapshotsSkipped: 0
 };
 
 compareDbSnapshots();
@@ -35,6 +42,7 @@ const report = {
     currentDir,
     generatedAt: new Date().toISOString(),
     stats,
+    skippedComparisons,
     allowlist: { path: allowlistPath, entries: allowlist.length, suppressed: suppressed.length },
     unexpected
 };
@@ -43,6 +51,7 @@ fs.mkdirSync(path.dirname(reportPath), { recursive: true });
 fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
 console.log(`Differential report written to ${reportPath}`);
 console.log(`Compared ${stats.recordingsCompared} recordings, ${stats.screenshotsCompared} screenshots, ${stats.axeCheckpointsCompared} axe checkpoints.`);
+console.log(`Skipped ${skippedComparisons.length} comparisons because test evidence was incomplete.`);
 if (unexpected.length) {
     console.error(`Found ${unexpected.length} unexpected differences:`);
     unexpected.forEach((finding, index) => {
@@ -57,7 +66,20 @@ function compareDbSnapshots() {
     const currentPath = path.join(currentDir, 'db-snapshot.json');
     const baseline = readJsonIfExists(baselinePath);
     const current = readJsonIfExists(currentPath);
-    if (!baseline && !current) return;
+    const incompleteRuns = [
+        ['baseline', baselineTestResults],
+        ['current', currentTestResults]
+    ].filter(([, results]) => results && [...results.values()].some(result =>
+        result.status !== 'passed' && result.status !== 'skipped'));
+    if (incompleteRuns.length) {
+        stats.dbSnapshotsSkipped++;
+        skippedComparisons.push({
+            type: 'db-snapshot',
+            path: 'db-snapshot.json',
+            reason: `A test did not pass in ${incompleteRuns.map(([name]) => name).join(' and ')}; the aggregate snapshot cannot be attributed to passing tests.`
+        });
+        return;
+    }
     if (!baseline || !current) {
         findings.push({
             type: 'db-snapshot-missing',
@@ -86,6 +108,7 @@ function compareRecordings() {
     const currentFiles = listFiles(currentRoot, '.json');
     const all = new Set([...baselineFiles.keys(), ...currentFiles.keys()]);
     for (const relative of [...all].sort()) {
+        if (!isComparableTest(relative, 'recording')) continue;
         const baselineFile = baselineFiles.get(relative);
         const currentFile = currentFiles.get(relative);
         if (!baselineFile || !currentFile) {
@@ -96,7 +119,6 @@ function compareRecordings() {
             });
             continue;
         }
-
         const baseline = readJsonIfExists(baselineFile);
         const current = readJsonIfExists(currentFile);
         if (!baseline || !current) {
@@ -122,6 +144,7 @@ function compareRecordings() {
                 compareProblems(relative, bValue || [], cValue || []);
                 continue;
             }
+            if (checkpoint === 'knownPreexistingProblems') continue;
 
             if (!deepEqual(bValue, cValue)) {
                 findings.push({
@@ -132,6 +155,17 @@ function compareRecordings() {
                     details: summarizeTextDiff(stableStringify(bValue), stableStringify(cValue))
                 });
             }
+        }
+    }
+    for (const [relative, baseline] of baselineTestResults || []) {
+        const current = currentTestResults?.get(relative);
+        if (baseline.status === 'passed' && current?.status === 'passed'
+            && !baselineFiles.has(relative) && !currentFiles.has(relative)) {
+            findings.push({
+                type: 'recording-file-missing',
+                path: relative,
+                message: 'Missing in baseline and current'
+            });
         }
     }
 }
@@ -173,6 +207,26 @@ function compareScreenshots() {
     const currentFiles = listFiles(currentRoot, '.png');
     const all = new Set([...baselineFiles.keys(), ...currentFiles.keys()]);
     for (const relative of [...all].sort()) {
+        const baselineOwner = screenshotOwner(baselineDir, relative);
+        const currentOwner = screenshotOwner(currentDir, relative);
+        if (!baselineOwner && !currentOwner) {
+            findings.push({
+                type: 'screenshot-owner-missing',
+                path: relative,
+                message: 'Screenshot metadata is missing'
+            });
+            continue;
+        }
+        if (baselineOwner && currentOwner && baselineOwner !== currentOwner) {
+            findings.push({
+                type: 'screenshot-owner-diff',
+                path: relative,
+                message: 'Screenshot is associated with different tests'
+            });
+            continue;
+        }
+        if (!isComparableTest(baselineOwner || currentOwner, 'screenshot')) continue;
+
         const baselineFile = baselineFiles.get(relative);
         const currentFile = currentFiles.get(relative);
         if (!baselineFile || !currentFile) {
@@ -226,6 +280,7 @@ function compareServerErrors() {
     const currentFiles = listFiles(currentRoot, '.txt');
     const all = new Set([...baselineFiles.keys(), ...currentFiles.keys()]);
     for (const relative of [...all].sort()) {
+        if (!isComparableTest(relative.replace(/\.txt$/i, '.json'), 'server-error')) continue;
         const baselineFile = baselineFiles.get(relative);
         const currentFile = currentFiles.get(relative);
         if (!currentFile) continue;
@@ -248,6 +303,73 @@ function compareServerErrors() {
             }
         }
     }
+}
+
+function loadTestResults(directory, target) {
+    const reportPath = path.join(directory, 'report.json');
+    const report = readJsonIfExists(reportPath);
+    if (!report || !Array.isArray(report.suites)) {
+        findings.push({
+            type: 'test-report-missing',
+            path: reportPath,
+            message: `Could not load the ${target} Playwright report`
+        });
+        return null;
+    }
+
+    const results = new Map();
+    const visit = (suite, parentTitles = []) => {
+        const isFileSuite = suite.file && path.basename(suite.file) === suite.title;
+        const titles = suite.title && !isFileSuite ? [...parentTitles, suite.title] : parentTitles;
+        for (const spec of suite.specs || []) {
+            const title = [...titles, spec.title].filter(Boolean).join(' ');
+            for (const test of spec.tests || []) {
+                const relative = `${test.projectName}/${slug(title)}.json`;
+                const testStatuses = (test.results || []).map(result => result.status);
+                const status = testStatuses.at(-1) || test.status || 'unknown';
+                const comparableStatus = status === 'passed' && testStatuses.some(value => value !== 'passed')
+                    ? 'flaky'
+                    : status;
+                results.set(relative, { status: comparableStatus });
+            }
+        }
+        for (const child of suite.suites || []) visit(child, titles);
+    };
+    for (const suite of report.suites) visit(suite);
+    return results;
+}
+
+function isComparableTest(relative, type) {
+    const baseline = baselineTestResults?.get(relative);
+    const current = currentTestResults?.get(relative);
+    if (!baseline || !current) {
+        skippedComparisons.push({
+            type,
+            path: relative,
+            reason: 'A matching test result is missing from one or both Playwright reports.'
+        });
+        if (type === 'recording') stats.recordingsSkipped++;
+        else if (type === 'screenshot') stats.screenshotsSkipped++;
+        else if (type === 'server-error') stats.serverErrorsSkipped++;
+        return false;
+    }
+    if (baseline.status === 'passed' && current.status === 'passed') return true;
+
+    skippedComparisons.push({
+        type,
+        path: relative,
+        reason: `Test status was baseline=${baseline.status}, current=${current.status}.`
+    });
+    if (type === 'recording') stats.recordingsSkipped++;
+    else if (type === 'screenshot') stats.screenshotsSkipped++;
+    else if (type === 'server-error') stats.serverErrorsSkipped++;
+    return false;
+}
+
+function screenshotOwner(directory, relative) {
+    const metadataPath = path.join(directory, 'screens', ...relative.split('/')) + '.json';
+    const metadata = readJsonIfExists(metadataPath);
+    return typeof metadata?.recording === 'string' ? metadata.recording : null;
 }
 
 function applyAllowlist(allFindings, entries) {
@@ -314,6 +436,10 @@ function readJsonIfExists(file) {
 
 function splitBlocks(text) {
     return text.split(/\r?\n\r?\n+/).map(block => block.trim()).filter(Boolean);
+}
+
+function slug(text) {
+    return text.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 }
 
 function normalizeSnapshot(snapshot) {

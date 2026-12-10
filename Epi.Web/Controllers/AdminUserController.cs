@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.Mvc;
 using Epi.Web.Enter.Common.Message;
 using Epi.Web.MVC.Utility;
+using Epi.Web.MVC.Constants;
 using Epi.Web.Enter.Common.DTO;
 using System.Web.Configuration;
 using Epi.Web.MVC.Models;
@@ -13,6 +14,7 @@ using System.DirectoryServices.AccountManagement;
 using System.Reflection;
 namespace Epi.Web.MVC.Controllers
 {
+	[Authorize]
 	[AllowCrossSite]
 	public class AdminUserController : Controller
     {
@@ -24,6 +26,19 @@ namespace Epi.Web.MVC.Controllers
         {
             _isurveyFacade = isurveyFacade;
         }
+
+        protected override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            if (!int.TryParse(Session["UserHighestRole"]?.ToString(), out var highestRole)
+                || highestRole < (int)Constant.UserRole.OrgAdmin)
+            {
+                filterContext.Result = new HttpStatusCodeResult(403);
+                return;
+            }
+
+            base.OnActionExecuting(filterContext);
+        }
+
         [HttpGet]
         public ActionResult UserList()
         {

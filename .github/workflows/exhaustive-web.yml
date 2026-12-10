@@ -59,6 +59,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Browser test dependency restore failed.' }
           npx playwright install firefox webkit
           if ($LASTEXITCODE -ne 0) { throw 'Playwright browser installation failed.' }
+          npm run test:exhaustive-diff
+          if ($LASTEXITCODE -ne 0) { throw 'Differential comparator tests failed.' }
 
       - name: Prepare .NET build dependencies
         shell: powershell
@@ -93,3 +95,11 @@ jobs:
             Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/commit.txt
             Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/report.json
             Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/report.json
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/db-snapshot.json
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/db-snapshot.json
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/recordings/**
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/recordings/**
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/screens/**
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/screens/**
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/server-errors/**
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/server-errors/**

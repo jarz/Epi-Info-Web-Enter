@@ -3,7 +3,8 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test:checkcode-engine": "node --test exhaustive/checkcode-engine.test.cjs"
+    "test:checkcode-engine": "node --test exhaustive/checkcode-engine.test.cjs",
+    "test:exhaustive-diff": "node --test exhaustive/compare-differential.test.cjs"
   },
   "engines": {
     "node": ">=20"
