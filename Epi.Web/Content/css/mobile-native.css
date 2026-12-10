@@ -26,6 +26,14 @@ body.native-mobile #maincontent {
     padding: 1rem;
 }
 
+body.native-mobile #pageTitle h2 {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+}
+
 body.native-mobile #myform,
 body.native-mobile .MvcDynamicMobileForm {
     box-sizing: border-box;
