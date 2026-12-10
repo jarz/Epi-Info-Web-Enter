@@ -102,11 +102,26 @@ try {
 
     $existing = @(& SqlLocalDB.exe info)
     if ($existing -contains $instance) { throw "Refusing to reuse existing LocalDB instance $instance." }
-    $createOutput = @(& SqlLocalDB.exe create $instance 2>&1)
-    $createExitCode = $LASTEXITCODE
-    if ($createOutput) { $createOutput | ForEach-Object { Write-Output $_ } }
-    if ($createExitCode -ne 0) { throw "Could not create the isolated LocalDB instance ($createExitCode)." }
-    $created = $true
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        if ($attempt -gt 1) {
+            $partialInstance = @(& SqlLocalDB.exe info $instance 2>&1)
+            if ($LASTEXITCODE -eq 0) {
+                $deleteOutput = @(& SqlLocalDB.exe delete $instance 2>&1)
+                $deleteExitCode = $LASTEXITCODE
+                if ($deleteOutput) { $deleteOutput | ForEach-Object { Write-Output $_ } }
+                if ($deleteExitCode -ne 0) { throw "Could not remove the incomplete LocalDB instance $instance ($deleteExitCode)." }
+            }
+        }
+        $createOutput = @(& SqlLocalDB.exe create $instance 2>&1)
+        $createExitCode = $LASTEXITCODE
+        if ($createOutput) { $createOutput | ForEach-Object { Write-Output $_ } }
+        if ($createExitCode -eq 0) {
+            $created = $true
+            break
+        }
+        if ($attempt -lt 3) { Start-Sleep -Seconds $attempt }
+    }
+    if (-not $created) { throw "Could not create the isolated LocalDB instance after 3 attempts ($createExitCode)." }
     $startOutput = @(& SqlLocalDB.exe start $instance 2>&1)
     $startExitCode = $LASTEXITCODE
     if ($startOutput) { $startOutput | ForEach-Object { Write-Output $_ } }

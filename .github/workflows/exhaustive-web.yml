@@ -88,8 +88,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           path: |
-            artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/differential-report.json
-            artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/commit.txt
-            artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/commit.txt
-            artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/report.json
-            artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/report.json
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/differential-report.json
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/commit.txt
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/commit.txt
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/baseline/report.json
+            Epi-Info-Web-Enter/artifacts/tests/exhaustive/ci/${{ matrix.shard.name }}/current/report.json
