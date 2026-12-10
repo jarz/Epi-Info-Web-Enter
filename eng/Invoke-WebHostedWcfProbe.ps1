@@ -151,7 +151,6 @@ $instance = $null
 $database = $null
 $fixtureDirectory = $null
 $previousCallback = [Net.ServicePointManager]::ServerCertificateValidationCallback
-$previousSecurityProtocol = [Net.ServicePointManager]::SecurityProtocol
 $oldKey = [Environment]::GetEnvironmentVariable('EPI_SYNTHETIC_WCF_KEY', 'Process')
 
 try {
@@ -748,7 +747,6 @@ public static class $pinName {
 }
 "@
     $pinType = Add-Type -TypeDefinition $pinSource -PassThru
-    [Net.ServicePointManager]::SecurityProtocol = $previousSecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     [Net.ServicePointManager]::ServerCertificateValidationCallback = $pinType.GetProperty('Callback').GetValue($null, $null)
     $soap = "<s:Envelope xmlns:s=`"http://schemas.xmlsoap.org/soap/envelope/`"><s:Body><HasResponse xmlns=`"http://tempuri.org/`"><SurveyId>$surveyId</SurveyId><ResponseId>$responseId</ResponseId></HasResponse></s:Body></s:Envelope>"
     function Invoke-Soap([string]$url, [string]$body) {
@@ -1429,7 +1427,6 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
 finally {
     [Environment]::SetEnvironmentVariable('EPI_SYNTHETIC_WCF_KEY', $oldKey, 'Process')
     [Net.ServicePointManager]::ServerCertificateValidationCallback = $previousCallback
-    [Net.ServicePointManager]::SecurityProtocol = $previousSecurityProtocol
     try {
         if ($process -and -not $process.HasExited) {
             Stop-Process -Id $process.Id

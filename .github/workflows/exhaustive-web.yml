@@ -73,7 +73,10 @@ jobs:
         env:
           EPI_EXHAUSTIVE_PROJECTS: ${{ matrix.shard.projects }}
         run: |
-          .\eng\Invoke-WebEnterExhaustiveSuite.ps1 -Target Both -ResultsDirectory artifacts\tests\exhaustive\ci\${{ matrix.shard.name }}
+          .\eng\Invoke-GitHubHostedWebValidation.ps1 -HttpsPort 44500 -Validation {
+            param($port)
+            .\eng\Invoke-WebEnterExhaustiveSuite.ps1 -Target Both -ResultsDirectory artifacts\tests\exhaustive\ci\${{ matrix.shard.name }} -HttpsPort $port
+          }
 
       - name: Upload exhaustive differential artifacts (${{ matrix.shard.name }})
         if: always()
