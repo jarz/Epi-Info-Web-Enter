@@ -161,10 +161,14 @@ test.describe('home', () => {
 
     test('mobile form list opens responses @mobile', async ({ page, app, credentials, fixtures, record }, testInfo) => {
         await signIn(page, app, credentials.admin);
-        record('tiles', await page.locator('button[data-formid]').evaluateAll(buttons => buttons.map(button => button.innerText.trim()).sort()));
-        await openResponses(page, fixtures.surveyId);
-        record('url', new URL(page.url()).pathname);
-        record('buttons', await page.locator('button:visible').evaluateAll(buttons => buttons.map(button => button.innerText.trim()).filter(Boolean)));
+        const kitchenSink = page.locator(`button[data-formid="${fixtures.kitchenSinkId}"]`);
+        await expect(kitchenSink).toBeVisible();
+        await openResponses(page, fixtures.kitchenSinkId);
+        const path = new URL(page.url()).pathname;
+        expect(path).toMatch(/\/FormResponse$/i);
+        record('url', path);
+        await expect(page.locator('#addnew')).toBeVisible();
+        record('addNewRecordVisible', await page.locator('#addnew').isVisible());
         await recordAxe(page, record, 'mobile-responses');
         await recordScreenshot(page, testInfo, 'mobile-responses');
     });

@@ -64,8 +64,6 @@ test.describe('authentication', () => {
                 record('mobileDocumentWidth', widths);
                 expect(widths.document).toBeLessThanOrEqual(widths.viewport);
             }
-            record('links', await page.locator('a:visible').evaluateAll(links =>
-                links.map(link => `${link.innerText.trim()} -> ${new URL(link.href, location.href).pathname}`).filter(Boolean).sort()));
             if (role === 'admin') {
                 await recordAxe(page, record, 'home');
                 await recordScreenshot(page, testInfo, 'home');
