@@ -30,7 +30,7 @@ test.describe('home', () => {
     test('response list paginates @xb', async ({ page, app, credentials, fixtures, record }, testInfo) => {
         await signIn(page, app, credentials.admin);
         await openResponses(page, fixtures.surveyId);
-        record('count:1', await countText(page));
+        expect(await countText(page)).toMatch(/^1 - 20 of \d+$/);
         record('headers', await page.locator('#recordstable th').allInnerTexts());
         const firstPage = await responseRows(page);
         expect(firstPage.length).toBe(20);
@@ -42,15 +42,17 @@ test.describe('home', () => {
         await page.locator('#pager a[name="lnkPager"]', { hasText: '2' }).click();
         expect((await next).status()).toBe(200);
         await expect(page.locator('#hidPageNumber')).toHaveValue('2');
-        record('count:2', await countText(page));
-        record('rows:2', (await responseRows(page)).length);
+        expect(await countText(page)).toMatch(/^21 - \d+ of \d+$/);
+        const secondPageRows = await responseRows(page);
+        expect(secondPageRows.length).toBeGreaterThan(0);
+        record('secondPageHasRows', secondPageRows.length > 0);
         record('pager:2', await page.locator('#pager').innerText());
 
         const previous = page.waitForResponse(response => response.url().includes('/Home/ReadSortedResponseInfo'));
         await page.locator('#pager a[name="lnkPager"]', { hasText: '<' }).click();
         await previous;
         await expect(page.locator('#hidPageNumber')).toHaveValue('1');
-        record('count:back', await countText(page));
+        expect(await countText(page)).toMatch(/^1 - 20 of \d+$/);
     });
 
     test('response list search', async ({ page, app, credentials, fixtures, record }) => {
@@ -134,16 +136,16 @@ test.describe('home', () => {
     test('delete response asks for confirmation @xb', async ({ page, app, credentials, fixtures, record }) => {
         await signIn(page, app, credentials.admin);
         await openResponses(page, fixtures.surveyId);
-        const before = await countText(page);
-        record('before', before);
+        const total = text => Number((text.match(/of (\d+)$/) || [])[1]);
+        const before = total(await countText(page));
+        expect(before).toBeGreaterThan(0);
 
         await page.locator('#recordstable button[name="DeleteButton"]').last().click();
         const dialog = page.locator('.ui-dialog:has(#exitdialog)');
         await expect(dialog).toBeVisible();
-        record('dialog', await dialog.innerText());
         await dialog.getByRole('button', { name: 'No' }).click();
         await expect(dialog).toBeHidden();
-        expect(await countText(page)).toBe(before);
+        expect(total(await countText(page))).toBe(before);
 
         await page.locator('#recordstable button[name="DeleteButton"]').last().click();
         await expect(dialog).toBeVisible();
@@ -152,8 +154,9 @@ test.describe('home', () => {
         await dialog.getByRole('button', { name: 'Yes' }).click();
         expect((await deleted).status()).toBe(200);
         await relisted;
-        record('after', await countText(page));
-        expect(await countText(page)).not.toBe(before);
+        const after = total(await countText(page));
+        expect(after).toBe(before - 1);
+        record('deletedResponseCount', before - after);
     });
 
     test('mobile form list opens responses @mobile', async ({ page, app, credentials, fixtures, record }, testInfo) => {
