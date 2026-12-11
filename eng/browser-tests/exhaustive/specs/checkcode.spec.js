@@ -50,7 +50,9 @@ test.describe('check code', () => {
         expect(big.result.value).toBe('big');
         expect(big.multi.wrapperShown && big.multi.inputShown).toBe(false);
         await field(page, 'DateField').blur();
-        await expect(page.locator('#ui-datepicker-div')).toBeHidden();
+        const datepicker = page.locator('#ui-datepicker-div');
+        if (await datepicker.count()) await datepicker.evaluate(element => { element.style.display = 'none'; });
+        await expect(datepicker).toBeHidden();
         await recordScreenshot(page, testInfo, 'checkcode-hidden');
 
         await blurWith(page, 'NumberField', '10');

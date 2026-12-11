@@ -20,7 +20,8 @@ namespace Epi.Web.Enter.Common.Security
             this.UseNumeric = Convert.ToBoolean(ConfigurationManager.AppSettings["UseNumbers"]); //= false;
             this.UseLowerCase = Convert.ToBoolean(ConfigurationManager.AppSettings["UseLowerCase"]);
             this.UseUpperCase = Convert.ToBoolean(ConfigurationManager.AppSettings["UseUpperCase"]);
-            this.Exclusions = null;
+            // An ampersand can form an HTML entity in a password post and trigger ASP.NET request validation.
+            this.Exclusions = "&";
 
             rng = new RNGCryptoServiceProvider();
         }
