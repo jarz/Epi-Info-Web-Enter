@@ -14,7 +14,7 @@ accepting a new regression baseline. This is separate from the published-package
 comparison, which remains pinned to `fab697e`. Synthetic fixture IDs that affect
 visible values or ordering are fixed across the isolated baseline/current runs;
 server-generated organization keys are masked in the organization-list
-screenshots. Each shard publishes
+screenshots with a color matched to the row background. Each shard publishes
 sanitized reports, recordings, screenshots, response snapshots, server-error
 captures, and commit metadata. Comparisons for a test are skipped unless that
 test passed in both runs; the aggregate database snapshot is skipped when

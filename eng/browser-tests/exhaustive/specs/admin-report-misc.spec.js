@@ -28,6 +28,7 @@ test.describe('administration', () => {
         await generatedOrgKeys.evaluateAll(cells => cells.forEach(cell => cell.setAttribute('data-exhaustive-org-key', '')));
         await recordScreenshot(page, testInfo, 'admin-org-list', {
             mask: [generatedOrgKeys],
+            maskColor: '#E0EBFC',
             style: '[data-exhaustive-org-key] { font-family: monospace !important; }'
         });
 
