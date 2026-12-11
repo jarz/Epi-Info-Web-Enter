@@ -24,7 +24,12 @@ test.describe('administration', () => {
             .filter({ hasText: 'Exhaustive Created Org' })
             .locator('td')
             .nth(1);
-        await recordScreenshot(page, testInfo, 'admin-org-list', { mask: [generatedOrgKeys] });
+        // Use fixed-width GUID glyphs so the screenshot mask bounds remain stable across runs.
+        await generatedOrgKeys.evaluateAll(cells => cells.forEach(cell => cell.setAttribute('data-exhaustive-org-key', '')));
+        await recordScreenshot(page, testInfo, 'admin-org-list', {
+            mask: [generatedOrgKeys],
+            style: '[data-exhaustive-org-key] { font-family: monospace !important; }'
+        });
 
         await Promise.all([page.waitForURL(/AdminOrganization\/[^/]+\/True/i), page.locator('table.sortable a', { hasText: 'Edit' }).first().click()]);
         record('editForm', await page.locator('#content input:not([type=hidden]), #content select').evaluateAll(elements =>
