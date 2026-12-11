@@ -241,12 +241,12 @@ async function recordAxe(page, record, name) {
 }
 
 // Screenshots go to the results tree; compare-differential.js pixel-diffs baseline against current.
-async function recordScreenshot(page, testInfo, name) {
+async function recordScreenshot(page, testInfo, name, { mask = [] } = {}) {
     const directory = path.join(results, 'screens', testInfo.project.name);
     fs.mkdirSync(directory, { recursive: true });
     await page.evaluate(() => document.fonts && document.fonts.ready);
     const screenshotPath = path.join(directory, `${slug(name)}.png`);
-    await page.screenshot({ path: screenshotPath, fullPage: true, animations: 'disabled', caret: 'hide' });
+    await page.screenshot({ path: screenshotPath, fullPage: true, animations: 'disabled', caret: 'hide', mask });
     fs.writeFileSync(`${screenshotPath}.json`, JSON.stringify({
         recording: `${testInfo.project.name}/${slug(testInfo.titlePath.slice(1).join(' '))}.json`
     }, null, 2));

@@ -20,7 +20,11 @@ test.describe('administration', () => {
         record('orgList', await tableText(page, 'table.sortable'));
         record('actions', await page.locator('#adminpaging a, #content a.action').allInnerTexts());
         await recordAxe(page, record, 'org-list');
-        await recordScreenshot(page, testInfo, 'admin-org-list');
+        const generatedOrgKeys = page.locator('table.sortable tr')
+            .filter({ hasText: 'Exhaustive Created Org' })
+            .locator('td')
+            .nth(1);
+        await recordScreenshot(page, testInfo, 'admin-org-list', { mask: [generatedOrgKeys] });
 
         await Promise.all([page.waitForURL(/AdminOrganization\/[^/]+\/True/i), page.locator('table.sortable a', { hasText: 'Edit' }).first().click()]);
         record('editForm', await page.locator('#content input:not([type=hidden]), #content select').evaluateAll(elements =>
