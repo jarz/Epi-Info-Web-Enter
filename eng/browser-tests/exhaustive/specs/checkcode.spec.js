@@ -49,6 +49,8 @@ test.describe('check code', () => {
         record('afterBig', big);
         expect(big.result.value).toBe('big');
         expect(big.multi.wrapperShown && big.multi.inputShown).toBe(false);
+        await field(page, 'DateField').blur();
+        await expect(page.locator('#ui-datepicker-div')).toBeHidden();
         await recordScreenshot(page, testInfo, 'checkcode-hidden');
 
         await blurWith(page, 'NumberField', '10');
