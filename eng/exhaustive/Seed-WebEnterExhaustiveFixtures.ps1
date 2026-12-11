@@ -4,8 +4,8 @@ param(
 )
 
 # Seeds the exhaustive-suite fixtures into the synthetic database that Invoke-WebHostedWcfProbe.ps1 created.
-# Runs inside the harness process, so Epi.Web.Enter.Common.dll is already loaded. Apart from GUIDs and passwords the
-# data is deterministic, so the baseline and current runs see identical fixtures.
+# Runs inside the harness process, so Epi.Web.Enter.Common.dll is already loaded. Fixture GUIDs are stable because
+# the UI sorts and displays them; random IDs made otherwise identical baseline/current screenshots differ.
 $ErrorActionPreference = 'Stop'
 
 function Invoke-FixtureSql([string]$sql, [hashtable]$parameters = @{}) {
@@ -44,6 +44,12 @@ $baseAttributes = [ordered]@{
 }
 
 $script:fieldId = 100
+$script:fixtureGuidCounter = 1000
+function New-ExhaustiveFixtureGuid {
+    $script:fixtureGuidCounter++
+    return [guid]::Parse(('00000000-0000-4000-8000-{0:D12}' -f $script:fixtureGuidCounter))
+}
+
 function New-TemplateDocument([string]$viewName, [int]$viewId, [bool]$related, [string]$checkCode, [object[]]$pages) {
     $document = New-Object System.Xml.XmlDocument
     $templateNode = $document.AppendChild($document.CreateElement('Template'))
@@ -77,7 +83,7 @@ function New-TemplateDocument([string]$viewName, [int]$viewId, [bool]$related, [
             $field.SetAttribute('ControlTopPositionPercentage', [string](0.02 + 0.075 * $tab))
             $field.SetAttribute('PageName', $pageSpec.Name)
             $field.SetAttribute('FieldTypeId', [string]$fieldSpec.Type)
-            $field.SetAttribute('UniqueId', [guid]::NewGuid().ToString())
+            $field.SetAttribute('UniqueId', (New-ExhaustiveFixtureGuid).ToString())
             $field.SetAttribute('FieldId', [string]$script:fieldId)
             if ($fieldSpec.Extra) { foreach ($key in $fieldSpec.Extra.Keys) { $field.SetAttribute($key, $fieldSpec.Extra[$key]) } }
             $tab++
@@ -170,10 +176,10 @@ $closed = New-TemplateDocument 'ExhaustiveClosed' 1 $false '' @(
     [pscustomobject]@{ Name = 'Closed page'; Fields = @((F 'ClosedText' 1 'Closed text')) }
 )
 
-$kitchenSinkId = [guid]::NewGuid()
-$childId = [guid]::NewGuid()
-$grandchildId = [guid]::NewGuid()
-$closedId = [guid]::NewGuid()
+$kitchenSinkId = New-ExhaustiveFixtureGuid
+$childId = New-ExhaustiveFixtureGuid
+$grandchildId = New-ExhaustiveFixtureGuid
+$closedId = New-ExhaustiveFixtureGuid
 $insertForm = @'
 INSERT dbo.SurveyMetaData
     (SurveyId, SurveyTypeId, StartDate, ClosingDate, SurveyName, TemplateXML, UserPublishKey, TemplateXMLSize, OrganizationId,

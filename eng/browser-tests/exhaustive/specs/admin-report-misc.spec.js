@@ -37,11 +37,11 @@ test.describe('administration', () => {
         expect(new URL(page.url()).pathname).toMatch(/AdminOrganization/i);
     });
 
-    test('new organization is created and its administrator is emailed', async ({ page, app, credentials, fixtures, record }) => {
+    test('new organization is created and its administrator is emailed', async ({ page, app, credentials, fixtures, record }, testInfo) => {
         await signIn(page, app, credentials.superadmin);
         await page.goto(app('/AdminOrganization/-1/False'), { waitUntil: 'domcontentloaded' });
         const mailBefore = mailCount(fixtures);
-        const suffix = Date.now().toString().slice(-8);
+        const suffix = testInfo.project.name.replace(/[^a-z0-9]/gi, '');
         const orgName = `Exhaustive Created Org ${suffix}`;
         const adminEmail = `created.admin.${suffix}@example.test`;
         await page.locator('#OrgName').fill(orgName);
@@ -76,14 +76,14 @@ test.describe('administration', () => {
         await recordAxe(page, record, 'user-info');
     });
 
-    test('organization administrator adds a user', async ({ page, app, credentials, fixtures, record }) => {
+    test('organization administrator adds a user', async ({ page, app, credentials, fixtures, record }, testInfo) => {
         await signIn(page, app, credentials.admin);
         await page.goto(app('/AdminUser/UserList'), { waitUntil: 'domcontentloaded' });
         await page.waitForLoadState('networkidle');
         const orgId = await page.locator('#OrgList').inputValue();
         await page.goto(app(`/AdminUser/-1/False/${orgId}`), { waitUntil: 'domcontentloaded' });
         const mailBefore = mailCount(fixtures);
-        const suffix = Date.now().toString().slice(-8);
+        const suffix = testInfo.project.name.replace(/[^a-z0-9]/gi, '');
         const email = `added.user.${suffix}@example.test`;
         await page.locator('#Email').fill(email);
         await page.locator('#FirstName').fill('Added');

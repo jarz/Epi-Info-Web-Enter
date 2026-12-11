@@ -139,9 +139,10 @@ try {
         throw "Synthetic schema deployment failed ($publishExitCode)."
     }
 
-    $surveyId = [guid]::NewGuid()
+    # Keep these IDs stable: the survey ID affects form ordering and the organization key is shown in administration.
+    $surveyId = [guid]'00000000-0000-4000-8000-000000000001'
     $publisherKey = [guid]::NewGuid()
-    $organizationKey = [guid]::NewGuid()
+    $organizationKey = [guid]'00000000-0000-4000-8000-000000000002'
     $responseId = [guid]::NewGuid()
     $sql = @'
 INSERT dbo.lk_SurveyType(SurveyTypeId, SurveyType) VALUES (1, 'Synthetic');
